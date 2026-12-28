@@ -17,6 +17,7 @@
   --stage-mid: #c9cbce;
   --stage-lo: #aeb1b5;
   --stage-pool: rgba(236, 237, 238, 0.55);
+  --stage-vignette: rgba(0, 0, 0, 0.3);
 
   --glass-hi: rgba(255, 255, 255, 0.72);
   --glass-mid: rgba(255, 255, 255, 0.46);
@@ -51,6 +52,7 @@ html.dark {
   --stage-mid: #181a1c;
   --stage-lo: #0f1011;
   --stage-pool: rgba(70, 76, 80, 0.35);
+  --stage-vignette: rgba(0, 0, 0, 0.88);
 
   --glass-hi: rgba(255, 255, 255, 0.13);
   --glass-mid: rgba(255, 255, 255, 0.07);

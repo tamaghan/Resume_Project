@@ -66,6 +66,13 @@
     &:nth-child(4) { --x: 21%; --y: 76.5%; --w: 75%; --tilt: 3deg; }
   }
 
+  // For three tall, side by side.
+  [data-layout="row"] > & {
+    &:nth-child(1) { --x: 1%; --y: 7%; --w: 34%; --tilt: -5deg; }
+    &:nth-child(2) { --x: 33%; --y: 2%; --w: 34%; --tilt: 3deg; }
+    &:nth-child(3) { --x: 65%; --y: 8%; --w: 34%; --tilt: -3deg; }
+  }
+
   // For one wide, then three tall.
   [data-layout="4"] > & {
     &:nth-child(1) { --x: 3%; --y: 4%; --w: 57%; --tilt: -4deg; }
@@ -105,6 +112,12 @@
   width: 150%;
 
   @include tablet_landscape { left: 0; }
+}
+
+// Wide and low, so a print grows past it above and below.
+.board[data-layout="row"] {
+  width: 100%;
+  > .open { left: calc(50% - min(80%, 18rem) / 2); width: min(80%, 18rem); }
 }
 
 // Far too small to look at, so it opens leftwards over the text around it.

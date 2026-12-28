@@ -9,6 +9,7 @@ import { Lottie, lottieHover } from "@/components/ui/Lottie";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SOCIALS } from "@/components/ui/socials";
+import { Jax } from "./Jax";
 import styles from "./contact.module.scss";
 
 const NYC_TIME = new Intl.DateTimeFormat("en-US", {
@@ -86,31 +87,34 @@ export function Contact() {
     <div className={styles.contact}>
       <CityMap />
       <Section id="contact" title="Contact" icon="fas fa-paper-plane" index="0008">
-        <div className={styles.reach}>
-          <Reveal from="up">
-            <h3 className={styles.hello}>Say hi. I don&rsquo;t bite.</h3>
-            <p className={styles.intro}>Got a role, a project or a really good joke? My inbox is open.</p>
-          </Reveal>
+        <div className={styles.top}>
+          <div className={styles.reach}>
+            <Reveal from="up">
+              <h3 className={styles.hello}>Say hi. I don&rsquo;t bite.</h3>
+              <p className={styles.intro}>Got a role, a project or a really good joke? My inbox is open.</p>
+            </Reveal>
 
-          <Reveal from="up" delay={0.1}>
-            <GlassCard className={styles.detail}>
-              <a href={`mailto:${CONTACT.email}`} className={styles.link} {...lottieHover}>
-                <span className={styles.tile} aria-hidden>
-                  <Lottie src="/animation/Mail/mail.json" />
-                </span>
-                <span className={styles.text}>
-                  <span className={styles.label}>Email</span>
-                  <span className={styles.value}>{CONTACT.email}</span>
-                </span>
-              </a>
-              <CopyButton value={CONTACT.email} label="Email" />
-            </GlassCard>
-          </Reveal>
+            <Reveal from="up" delay={0.1}>
+              <GlassCard className={styles.detail}>
+                <a href={`mailto:${CONTACT.email}`} className={styles.link} {...lottieHover}>
+                  <span className={styles.tile} aria-hidden>
+                    <Lottie src="/animation/Mail/mail.json" />
+                  </span>
+                  <span className={styles.text}>
+                    <span className={styles.label}>Email</span>
+                    <span className={styles.value}>{CONTACT.email}</span>
+                  </span>
+                </a>
+                <CopyButton value={CONTACT.email} label="Email" />
+              </GlassCard>
+            </Reveal>
 
-          <Reveal from="up" delay={0.2} className={styles.actions}>
-            <GlassButton href={CONTACT.linkedin} tone="solid" icon={<FaRocket aria-hidden />}>Hire Me</GlassButton>
-            <GlassButton href={CONTACT.resume} icon={<FaFileDownload aria-hidden />}>Résumé</GlassButton>
-          </Reveal>
+            <Reveal from="up" delay={0.2} className={styles.actions}>
+              <GlassButton href={CONTACT.linkedin} tone="solid" icon={<FaRocket aria-hidden />}>Hire Me</GlassButton>
+              <GlassButton href={CONTACT.resume} icon={<FaFileDownload aria-hidden />}>Résumé</GlassButton>
+            </Reveal>
+          </div>
+          <Jax />
         </div>
 
         <footer className={styles.footer}>

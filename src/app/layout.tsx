@@ -79,9 +79,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/images/logo.png" />
+        <link rel="icon" href="/images/favicon.png" sizes="96x96" type="image/png" />
+        <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
         {/* The only font on the first screen. */}
         <link rel="preload" href="/fonts/Bigilla-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* Otherwise only asked for once the 3D code has loaded and run. */}
+        <link rel="preload" href="/models/macbook/macbook.glb" as="fetch" crossOrigin="anonymous" fetchPriority="low" />
         {/* Production only, so local previews never count as visits */}
         {process.env.NODE_ENV === "production" && (
           <>

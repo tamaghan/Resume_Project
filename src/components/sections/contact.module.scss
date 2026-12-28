@@ -103,6 +103,16 @@
   @include phone { padding: 0.45rem 0.8rem 0.5rem; font-size: 0.86rem; span { font-size: 0.8rem; } }
 }
 
+// The way to reach me, with the cat beside it, above the map.
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) minmax(0, 42rem);
+  justify-content: space-between;
+  gap: 2rem;
+
+  @include tablet_landscape { display: block; }
+}
+
 .reach {
   display: grid;
   gap: 0.9rem;
@@ -190,9 +200,11 @@
 
 .footer {
   margin-top: 7rem;
-  // Leaves a window onto the pin between the buttons and the saying.
-  @include tablet_landscape { margin-top: 25rem; }
-  @include phone { margin-top: 17rem; }
+  // The cat's text and photos stack here, so the pin needs to be lower to stay clear of them.
+  @media (max-width: 1239px) { margin-top: 14.5rem; }
+  // Leaves a window onto the pin between the photos, which cover the top of the map, and the saying.
+  @include tablet_landscape { margin-top: 20rem; }
+  @include phone { margin-top: 13rem; }
 }
 
 .socials {

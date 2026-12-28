@@ -21,7 +21,12 @@ import styles from "./hero.module.scss";
 const MacBookCanvas = dynamic(() => import("./MacBookCanvas"), { ssr: false });
 
 const NAME = ["TAMAGHAN", "MAURYA"];
-const NAME_LANDS_MS = 1000;
+const NAME_LANDS_MS = 600;
+const LETTER_COUNT = NAME.join("").length;
+// How far into the runway the title leaves on handhelds.
+const TITLE_LEAVES_AT = 0.06;
+
+const inOrder = (order: number) => ({ "--order": order }) as CSSProperties;
 
 interface LetterProps {
   char: string;
@@ -36,13 +41,16 @@ function Letter({ char, order, progress }: LetterProps) {
   const opacity = useTransform(progress, [start, start + 0.1], [1, 0]);
 
   return (
-    <motion.span className={styles.letter} style={{ y, opacity }}>
-      <span className={`${styles.letter} ${styles.dropsIn}`} style={{ "--order": order } as CSSProperties}>{char}</span>
-    </motion.span>
+    <span className={`${styles.letter} ${styles.leaves}`} style={inOrder(order)}>
+      <motion.span className={styles.letter} style={{ y, opacity }}>
+        <span className={`${styles.letter} ${styles.dropsIn}`}>{char}</span>
+      </motion.span>
+    </span>
   );
 }
 
 export function HeroSection() {
+  const titleRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<number>(0);
   const [docked, setDocked] = useState(false);
@@ -75,9 +83,14 @@ export function HeroSection() {
       const runway = placeOnPage("about")?.top || 1;
       const p = Math.min(Math.max(window.scrollY / runway, 0), 1);
       scrollRef.current = p;
-      progress.set(p);
+      // Handhelds are too busy opening the laptop to also move each letter with the scroll, so there
+      // the title leaves in a CSS transition, which stays smooth however late the page is.
+      const handheld = isHandheld();
+      progress.set(handheld ? 0 : p);
+      titleRef.current?.classList.toggle(styles.gone, handheld && p > TITLE_LEAVES_AT);
       setScramble((current) => {
-        if (p < 0.06) return "idle";
+        // Just before About starts to show on the display.
+        if (p < 0.14) return "idle";
         if (p > 0.84) return "decode";
         return current === "decode" && p > 0.5 ? "decode" : "churn";
       });
@@ -116,7 +129,7 @@ export function HeroSection() {
       <div id="about" className={styles.anchor} />
       <div className={`${styles.pane} ${docked ? styles.docked : ""}`}>
         <div className={styles.stage}>
-          <div className={styles.title}>
+          <div ref={titleRef} className={styles.title}>
             <h1 aria-label="Tamaghan Maurya">
               {NAME.map((word, line) => (
                 <span key={word} className={styles.word} aria-hidden>
@@ -131,16 +144,25 @@ export function HeroSection() {
                 </span>
               ))}
             </h1>
-            <motion.div style={{ opacity: roleOpacity, y: roleY }}>
-              <p className={styles.role}>Software Engineer</p>
-            </motion.div>
+            <div className={styles.leaves} style={inOrder(LETTER_COUNT)}>
+              <motion.div style={{ opacity: roleOpacity, y: roleY }}>
+                <p className={styles.role}>Software Engineer</p>
+              </motion.div>
+            </div>
           </div>
+
+          {/* The laptop as the canvas first draws it, so it is there from the start. The canvas then covers it. */}
+          <picture className={`${styles.still} ${canvasReady ? styles.replaced : ""}`}>
+            <source media="(max-aspect-ratio: 3/5)" srcSet="/images/laptop/phone.webp" />
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/images/laptop/tablet.webp" />
+            <img src="/images/laptop/wide.webp" alt="" fetchPriority="high" />
+          </picture>
 
           <motion.div
             className={styles.canvas}
             initial={{ opacity: 0 }}
             animate={{ opacity: canvasReady ? 1 : 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.25 }}
           >
             {canvasWanted && (
               <MacBookCanvas

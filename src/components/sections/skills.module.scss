@@ -75,8 +75,6 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: default;
-  // Starts and ends gently, so changing direction halfway never shows as a jolt.
-  transition: transform 0.5s cubic-bezier(0.35, 0, 0.2, 1), opacity 0.5s;
   overflow: hidden;
 
   // The glint, parked out of sight; Skills.tsx sweeps it across.
@@ -98,15 +96,18 @@
   }
 }
 
+// Starts and ends gently, so changing direction halfway never shows as a jolt.
+.pop { transition: transform 0.5s cubic-bezier(0.35, 0, 0.2, 1), opacity 0.5s; }
+
 // Hover is read from the list item, whose box never scales, so tags can't flicker at their edges.
-.rows:has(li:hover) .tag { transform: scale(0.86); opacity: 0.5; transition-delay: 0.07s; }
+.rows:has(li:hover) .pop { transform: scale(0.86); opacity: 0.5; transition-delay: 0.07s; }
 
 .rows .track li:hover {
   position: relative;
   z-index: 1;
 
   // The wait lets a passing cursor go by without every tag on its way jumping up.
-  .tag { transform: scale(1.28); opacity: 1; transition-delay: 0.07s; }
+  .pop { transform: scale(1.28); opacity: 1; transition-delay: 0.07s; }
 }
 
 // A white disc keeps the darker logos readable in dark mode.
@@ -122,6 +123,83 @@
 
   svg { display: block; width: 1.4rem; height: 1.4rem; }
 }
+
+// Everything here moves by transform and opacity alone, and only while on screen, to stay light on phones.
+.metal {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  .tag { font-weight: 600; cursor: inherit; }
+  .tag::after { background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.95) 48%, rgba(255, 255, 255, 0.95) 53%, transparent 68%); }
+  &:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; border-radius: 999px; }
+}
+
+.silver {
+  .tag {
+    border: 1px solid #f4f6f8;
+    background: linear-gradient(100deg, #8f969e, #dfe3e7 22%, #fbfcfd 38%, #b9c0c7 55%, #e9ecef 74%, #979ea6);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -2px 3px rgba(60, 68, 78, 0.35), 0 2px 6px rgba(20, 24, 30, 0.25);
+    color: #1f2429;
+  }
+
+  .icon { background: #fff; }
+  .icon svg { width: 1.75rem; height: 1.75rem; }
+}
+
+.gold {
+  // The glow around it.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1.1rem -1.5rem;
+    border-radius: 999px;
+    background: radial-gradient(closest-side, rgba(255, 190, 40, 0.75), rgba(255, 170, 20, 0.3) 60%, transparent);
+    pointer-events: none;
+  }
+
+  .tag {
+    border: 1px solid #fff0b8;
+    background: linear-gradient(100deg, #b87a0c, #ffd95e 22%, #fff6cf 38%, #f4b92c 55%, #ffe58a 74%, #c0820f);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -2px 3px rgba(130, 74, 0, 0.45), 0 3px 10px rgba(190, 120, 0, 0.4);
+    color: #3a2300;
+  }
+
+  .icon { background: #2a1a02; color: #ffd75e; }
+}
+
+.sparkle {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  background: radial-gradient(circle, #fff 25%, #ffe48a);
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  transform: scale(0);
+  pointer-events: none;
+
+  &:nth-of-type(1) { top: -8px; left: 12%; }
+  &:nth-of-type(2) { top: -5px; right: 5%; animation-delay: 0.5s; }
+  &:nth-of-type(3) { bottom: -7px; left: 36%; animation-delay: 1s; }
+  &:nth-of-type(4) { top: -9px; left: 58%; animation-delay: 1.45s; }
+  &:nth-of-type(5) { bottom: -6px; right: 14%; animation-delay: 1.9s; }
+}
+
+.lit {
+  .gold::before { animation: glow 1.8s ease-in-out infinite alternate; }
+  .gold .tag::after { animation: gleam 2.2s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+  .silver .tag::after { animation: gleam 3.6s 1s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+  .sparkle { animation-name: twinkle; animation-duration: 2.4s; animation-iteration-count: infinite; }
+}
+
+@keyframes glow { from { opacity: 0.5; transform: scale(0.94); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes gleam { from { transform: translateX(-100%); } 60%, to { transform: translateX(100%); } }
+@keyframes twinkle { 0%, 45%, 100% { transform: scale(0) rotate(0); } 20% { transform: scale(1) rotate(45deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .rows { mask-image: none; }

@@ -92,7 +92,7 @@ export default function MacBookCanvas({ active, onError, ...model }: Props) {
         <Suspense fallback={null}>
           <MacBookModel {...model} onLidMoving={setLidMoving} />
           {/* Redraws the whole laptop each time, so it only follows the lid while that moves. */}
-          <ContactShadows position={[0, FLOOR_Y, 0]} opacity={0.7} scale={4} blur={1.6} far={0.6} resolution={512} frames={lidMoving ? Infinity : 1} />
+          <ContactShadows position={[0, FLOOR_Y, 0]} opacity={0.7} scale={4} blur={1.6} far={0.6} resolution={isHandheld() ? 256 : 512} frames={lidMoving ? Infinity : 1} />
         </Suspense>
       </Canvas>
     </CanvasErrorBoundary>

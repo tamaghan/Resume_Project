@@ -54,7 +54,7 @@ export function Lightbox({ works, index, onStep, onClose }: LightboxProps) {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
-        <img src={`/images/art/${art.file}.webp`} alt={art.alt} width={art.width} height={art.height} />
+        <img src={`/images/${art.file}.webp`} alt={art.alt} width={art.width} height={art.height} />
         <figcaption>
           {art.title}
           <span>{index + 1} / {works.length}</span>

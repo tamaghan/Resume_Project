@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { CONTACT } from "@/data/resume";
+import type { RoomId } from "@/components/gallery/GalleryContext";
 import { Lottie, lottieHover } from "@/components/ui/Lottie";
 import { placeOnPage } from "@/components/ui/pageLayout";
 import { SOCIALS } from "@/components/ui/socials";
 import styles from "./rails.module.scss";
+
+const ROOMS: RoomId[] = ["arts", "photography"];
 
 type RailState = "hidden" | "page" | "contact";
 
@@ -19,8 +22,10 @@ export function SideRails() {
       if (!about || !contact) return;
       const vh = window.innerHeight;
       const y = window.scrollY;
-      const room = placeOnPage("arts");
-      const inGallery = !!room && room.top - y < vh * 0.9 && room.top + room.height - y > vh * 0.4;
+      const inGallery = ROOMS.some((id) => {
+        const room = placeOnPage(id);
+        return !!room && room.top - y < vh * 0.9 && room.top + room.height - y > vh * 0.4;
+      });
       // The wall slides past the full width of the screen, so it needs both edges clear.
       if (inGallery || about.top - y > vh * 0.12) setState("hidden");
       else if (contact.top - y < vh * 0.45) setState("contact");

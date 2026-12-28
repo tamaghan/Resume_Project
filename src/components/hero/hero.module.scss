@@ -26,6 +26,12 @@
   inset: 0 0 auto;
   height: 100vh;
   background:
+    radial-gradient(
+      ellipse 82% 78% at 50% 56%,
+      transparent 32%,
+      color-mix(in srgb, var(--stage-vignette) 38%, transparent) 62%,
+      var(--stage-vignette) 100%
+    ),
     radial-gradient(ellipse 70% 34% at 50% 74%, var(--stage-pool), transparent 100%),
     linear-gradient(180deg, var(--stage-hi) 0%, var(--stage-mid) 58%, var(--stage-lo) 100%);
 }
@@ -129,6 +135,18 @@
 
 .letter { display: inline-block; }
 
+.leaves {
+  transition: transform 0.45s var(--ease-out), opacity 0.35s ease-out;
+  transition-delay: calc(var(--order) * 0.018s);
+  // Gives each letter its own layer up front, so none has to be made as they start to move.
+  @include tablet_landscape { will-change: transform, opacity; }
+}
+
+.gone .leaves {
+  transform: translateY(-45%);
+  opacity: 0;
+}
+
 // Plain CSS, so the name can appear before any script has loaded.
 .dropsIn { animation: dropIn 0.9s calc(0.25s + var(--order) * 0.05s) var(--ease-out) backwards; }
 
@@ -152,3 +170,19 @@
   position: absolute;
   inset: 0;
 }
+
+// Placed the way MacBookModel.tsx frames the scene: --unit is one unit of it, and the picture shows
+// 1.68 by 0.72 of them, starting 0.1 above the middle.
+.still {
+  --unit: min(100vh / 1.62, 100vw / 1.68);
+  position: absolute;
+  top: calc(50% - var(--unit) * 0.1);
+  left: calc(50% - var(--unit) * 0.84);
+  pointer-events: none;
+  @include phone { top: calc(62% - var(--unit) * 0.1); }
+
+  img { display: block; width: calc(var(--unit) * 1.68); height: calc(var(--unit) * 0.72); }
+}
+
+// Only once the canvas has fully faded in over it.
+.replaced { visibility: hidden; transition: visibility 0s 0.3s; }

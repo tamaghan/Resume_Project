@@ -33,9 +33,11 @@ const ZOOM_END = 0.92;
 const SCREENSAVER_SPEED = 0.8;
 
 // On load the lid rests shut while the laptop fades in, then eases open to LID_AJAR. In seconds.
-const INTRO_DELAY = 0.8;
+const INTRO_DELAY = 0.35;
 const INTRO_DURATION = 2.2;
 
+// The still pictures in hero.module.scss (.still) are drawn with this framing and the lid shut: if either
+// changes, so must they.
 // Framing is given as the height (and, on narrow screens, width) of scene the camera must show.
 const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(13));
 const START = { height: 1.62, width: 1.68, eyeY: 0.13, targetY: -0.13 };
@@ -287,7 +289,8 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onLidMov
     if (!zoom) return;
 
     const screen = screenRef.current;
-    const shown = opened > 0.02;
+    // Until the veil starts to clear, its mask hides all of the page.
+    const shown = veil.value < 1;
     // Nothing to place while the page on the display can't be seen.
     if (screen && (shown || screen.style.opacity !== "0")) {
       const { bleedX, bleedY, unit } = layout;

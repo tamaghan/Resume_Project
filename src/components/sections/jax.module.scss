@@ -1,0 +1,31 @@
+@use "../../styles/mixins" as *;
+
+.jax {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 25rem);
+  gap: 1.5rem;
+  // Keeps the photos off the map's label.
+  margin-top: -4.5rem;
+
+  // Text above the photos.
+  @media (max-width: 1239px) { display: block; margin-top: 0; }
+  @include tablet_landscape { margin-top: 2.6rem; }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-playfair), serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  p { margin: 0.4rem 0 0; color: var(--text-muted); font-size: 1.05rem; line-height: 1.5; }
+}
+
+// Just tall enough for a row of three prints and their tilt.
+.prints {
+  position: relative;
+  aspect-ratio: 1.78;
+
+  @media (max-width: 1239px) { max-width: 28rem; margin-top: 1.6rem; }
+}

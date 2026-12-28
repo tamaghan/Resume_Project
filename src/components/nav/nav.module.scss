@@ -47,13 +47,15 @@
 // The gallery's blue wall turns neon through the usual glass, so it gets a heavier tint there.
 .bar { transition: background-color 0.5s; }
 
-.inGallery {
+.inGallery,
+.inDarkroom {
   background-color: rgba(255, 255, 255, 0.7);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
 
 :global(html.dark) .inGallery { background-color: rgba(3, 10, 52, 0.6); }
+:global(html.dark) .inDarkroom { background-color: rgba(38, 30, 18, 0.6); }
 
 .logo {
   position: relative;
@@ -229,9 +231,16 @@
   right: 2rem;
   bottom: -1px;
   height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--blue), var(--cyan), var(--red), var(--orange));
-  transform-origin: left;
+  pointer-events: none;
+  // Eases the line in where the bar's curve ends. On the track, so it stays put while the line grows.
+  mask-image: linear-gradient(90deg, transparent, #000 min(5rem, 22%));
+
+  > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--cyan) 30%, var(--red) 60%, var(--orange) 84%, transparent);
+    transform-origin: left;
+  }
 }
 
 .panel {

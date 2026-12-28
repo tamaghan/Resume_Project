@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { useTheme } from "next-themes";
 import { NAV_LINKS } from "@/data/resume";
-import { useGallery } from "@/components/gallery/GalleryContext";
+import { useGallery, type RoomId } from "@/components/gallery/GalleryContext";
 import { trackSheen } from "@/components/ui/Glass";
 import { LogoCoin } from "./LogoCoin";
 import { PullCord } from "./PullCord";
@@ -13,7 +13,14 @@ import styles from "./nav.module.scss";
 
 type NavLink = { id: string; label: string };
 
-const WITH_ARTS: NavLink[] = [NAV_LINKS[0], { id: "arts", label: "Arts" }, ...NAV_LINKS.slice(1)];
+// The hidden rooms, each listed after the section it opens from.
+const ROOM_LINKS: { id: RoomId; label: string; after: string }[] = [
+  { id: "arts", label: "Arts", after: "about" },
+  { id: "photography", label: "Photos", after: "skills" },
+];
+
+const withRooms = (open: Record<RoomId, boolean>): NavLink[] =>
+  NAV_LINKS.flatMap((link) => [link, ...ROOM_LINKS.filter(({ id, after }) => after === link.id && open[id])]);
 
 function useActiveSection(links: readonly NavLink[]): string {
   const [active, setActive] = useState("");
@@ -58,8 +65,8 @@ function usePastAbout(): boolean {
 }
 
 export function Nav() {
-  const { open: galleryOpen } = useGallery();
-  const links = galleryOpen ? WITH_ARTS : NAV_LINKS;
+  const { open: rooms } = useGallery();
+  const links = useMemo(() => withRooms(rooms), [rooms]);
   const active = useActiveSection(links);
   const pastAbout = usePastAbout();
   const { resolvedTheme, setTheme } = useTheme();
@@ -80,7 +87,7 @@ export function Nav() {
   return (
     <header className={styles.wrap}>
       <PullCord onPull={toggleTheme} hidden={open} />
-      <nav className={`${styles.bar} ${active === "arts" ? styles.inGallery : ""}`} aria-label="Main" onPointerMove={trackSheen}>
+      <nav className={`${styles.bar} ${active === "arts" ? styles.inGallery : ""} ${active === "photography" ? styles.inDarkroom : ""}`} aria-label="Main" onPointerMove={trackSheen}>
         <a href="#top" className={styles.logo} aria-label="Back to top">
           <LogoCoin resting={active === "about"} />
         </a>
@@ -122,7 +129,9 @@ export function Nav() {
           </button>
         </div>
 
-        <motion.span className={styles.progress} style={{ scaleX: progress }} aria-hidden />
+        <span className={styles.progress} aria-hidden>
+          <motion.span style={{ scaleX: progress }} />
+        </span>
       </nav>
 
       <AnimatePresence>
