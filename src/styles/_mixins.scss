@@ -4,9 +4,18 @@
 @mixin laptop { @media (max-width: 1200px) { @content; } }
 @mixin desktop { @media (min-width: 1200px) { @content; } }
 
+@mixin unblurred {
+  @include tablet_landscape {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 // $blur: 0 gives the same surface without a backdrop-filter, for elements
 // repeated often enough that real blurring would hurt scroll performance.
-@mixin glass($blur: 18px) {
+// Handhelds skip the blur too: what lies behind is a soft gradient already, and blurring it again on
+// every frame is what heats a phone up. $always keeps it, for bars that pass over text.
+@mixin glass($blur: 18px, $always: false) {
   background: linear-gradient(
     145deg,
     var(--glass-hi) 0%,
@@ -24,5 +33,7 @@
   @if $blur != 0 {
     -webkit-backdrop-filter: blur($blur) saturate(1.6);
     backdrop-filter: blur($blur) saturate(1.6);
+
+    @if not $always { @include unblurred; }
   }
 }

@@ -78,12 +78,7 @@ export function Nav() {
   }, [open]);
 
   return (
-    <motion.header
-      className={styles.wrap}
-      initial={{ y: -90, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <header className={styles.wrap}>
       <PullCord onPull={toggleTheme} hidden={open} />
       <nav className={`${styles.bar} ${active === "arts" ? styles.inGallery : ""}`} aria-label="Main" onPointerMove={trackSheen}>
         <a href="#top" className={styles.logo} aria-label="Back to top">
@@ -148,6 +143,6 @@ export function Nav() {
           </motion.ul>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

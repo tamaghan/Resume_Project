@@ -14,7 +14,7 @@ import { Backdrop } from "@/components/ui/Backdrop";
 export default function Home() {
   return (
     <GalleryProvider>
-      <Backdrop />
+      <Backdrop behindHero />
       <Nav />
       <main>
         <HeroSection />

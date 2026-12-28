@@ -5,7 +5,7 @@ import { useInView } from "framer-motion";
 import { FaCheck, FaFileDownload, FaRegCopy, FaRocket } from "react-icons/fa";
 import { CONTACT } from "@/data/resume";
 import { GlassButton, GlassCard } from "@/components/ui/Glass";
-import { lottieHover } from "@/components/ui/Lottie";
+import { Lottie, lottieHover } from "@/components/ui/Lottie";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SOCIALS } from "@/components/ui/socials";
@@ -96,7 +96,7 @@ export function Contact() {
             <GlassCard className={styles.detail}>
               <a href={`mailto:${CONTACT.email}`} className={styles.link} {...lottieHover}>
                 <span className={styles.tile} aria-hidden>
-                  <lottie-player src="/animation/Mail/mail.json" background="transparent" speed="1" />
+                  <Lottie src="/animation/Mail/mail.json" />
                 </span>
                 <span className={styles.text}>
                   <span className={styles.label}>Email</span>
@@ -117,20 +117,14 @@ export function Contact() {
           <div className={styles.socials}>
             {SOCIALS.map(({ label, href, lottie, speed }) => (
               <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} {...lottieHover}>
-                <lottie-player src={lottie} background="transparent" speed={speed} />
+                <Lottie src={lottie} speed={speed} />
               </a>
             ))}
           </div>
           <p className={styles.credit}>
             Designed &amp; Built with
             <span className={styles.heart} role="img" aria-label="love">
-              <lottie-player
-                src="/animation/Hearth%20With%20Particles/data.json"
-                background="transparent"
-                speed="0.7"
-                loop
-                autoplay
-              />
+              <Lottie src="/animation/Hearth%20With%20Particles/data.json" speed={0.7} loop />
             </span>
             by <span className={styles.signature}>Tamaghan Maurya</span>
           </p>

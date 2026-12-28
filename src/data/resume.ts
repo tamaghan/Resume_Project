@@ -26,7 +26,9 @@ export interface Experience {
 }
 
 export interface Photo {
+  // Has a smaller copy beside it, ending in -sm.
   src: string;
+  width: number;
   alt: string;
   // Handwritten on a print, or the address of a browser window.
   caption: string;
@@ -105,7 +107,7 @@ export const SCHOOLS: School[] = [
     name: ["University at Buffalo,", "The State University of New York"],
     degree: "Bachelor of Science, Computer Science",
     dates: "August 2017 – June 2021",
-    logo: "/images/UB-logo.png",
+    logo: "/images/UB-logo.webp",
     honors: [
       {
         emoji: "💸",
@@ -152,27 +154,31 @@ export const SCHOOLS: School[] = [
     ],
     photos: [
       {
-        src: "/images/education/graduation.jpg",
+        src: "/images/education/graduation.webp",
+        width: 600,
         alt: "Tamaghan in a blue graduation gown and cap with a white and orange stole",
         caption: "Class of 2021",
         shape: "tall",
       },
       {
-        src: "/images/projects/visionassist/podium.jpg",
+        src: "/images/projects/visionassist/podium.webp",
+        width: 720,
         alt: "Four people standing in front of a screen that reads First Place",
         caption: "UBHacking 2019, 1st place",
         shape: "wide",
         goesWith: "UBHacking 2019",
       },
       {
-        src: "/images/education/fiesta.jpg",
+        src: "/images/education/fiesta.webp",
+        width: 965,
         alt: "The Indian Student Association celebrating first place at International Fiesta with the trophy and the Indian flag",
         caption: "ISA, 1st at Int'l Fiesta",
         shape: "wide",
         goesWith: "International Fiesta 2017",
       },
       {
-        src: "/images/projects/amsar/team.jpg",
+        src: "/images/projects/amsar/team.webp",
+        width: 960,
         alt: "The team around a bison statue painted with Micro-g NExT and the NASA logo",
         caption: "AIAA, the whole crew",
         shape: "wide",
@@ -184,7 +190,7 @@ export const SCHOOLS: School[] = [
     name: ["British Public School,", "Chandigarh"],
     degree: "Non Medical Engineering",
     dates: "May 2014 – May 2017",
-    logo: "/images/British-School-logo.png",
+    logo: "/images/British-School-logo.webp",
     lane: [
       {
         emoji: "🛠️",
@@ -196,7 +202,8 @@ export const SCHOOLS: School[] = [
     organizations: [],
     photos: [
       {
-        src: "/images/education/school.jpg",
+        src: "/images/education/school.webp",
+        width: 660,
         alt: "Tamaghan in a dark suit and red bow tie in front of a wall of red flowers",
         caption: "Class of 2017",
         shape: "tall",
@@ -325,31 +332,36 @@ export const PROJECTS: Project[] = [
     palette: ["#0a2a8f", "#1452ff", "#00c8e8"],
     photos: [
       {
-        src: "/images/projects/amsar/team.jpg",
+        src: "/images/projects/amsar/team.webp",
+        width: 960,
         alt: "The team around a bison statue painted with Micro-g NExT and the NASA logo",
         caption: "The whole crew",
         shape: "wide",
       },
       {
-        src: "/images/projects/amsar/gold-hull.jpg",
+        src: "/images/projects/amsar/gold-hull.webp",
+        width: 720,
         alt: "The boat from above, wrapped in gold and silver foil with a University at Buffalo sticker",
         caption: "2020 covid baby",
         shape: "tall",
       },
       {
-        src: "/images/projects/amsar/pool-test.jpg",
+        src: "/images/projects/amsar/pool-test.webp",
+        width: 480,
         alt: "The boat on the water in a deep test pool, held from the edge while a diver waits nearby",
         caption: "Testing in NASA NBL fr fr",
         shape: "wide",
       },
       {
-        src: "/images/projects/amsar/late-night.jpg",
+        src: "/images/projects/amsar/late-night.webp",
+        width: 720,
         alt: "Two people wiring the open hull at a desk at night",
         caption: "Late-night wiring",
         shape: "tall",
       },
       {
-        src: "/images/projects/amsar/electronics.jpg",
+        src: "/images/projects/amsar/electronics.webp",
+        width: 887,
         alt: "The white boat with its hatch open, showing the wiring and circuit boards inside",
         caption: "2021 AMSAR",
         shape: "wide",
@@ -391,25 +403,29 @@ export const PROJECTS: Project[] = [
     palette: ["#3a0a6e", "#8f2bee", "#e38bff"],
     photos: [
       {
-        src: "/images/projects/visionassist/podium.jpg",
+        src: "/images/projects/visionassist/podium.webp",
+        width: 720,
         alt: "Four people standing in front of a screen that reads First Place",
         caption: "First place",
         shape: "wide",
       },
       {
-        src: "/images/projects/visionassist/winner-badge.jpg",
+        src: "/images/projects/visionassist/winner-badge.webp",
+        width: 630,
         alt: "A gear-shaped gold badge that reads Hackathon Winner, MLH",
         caption: "Shiny proof",
         shape: "tall",
       },
       {
-        src: "/images/projects/visionassist/prototype.jpg",
+        src: "/images/projects/visionassist/prototype.webp",
+        width: 720,
         alt: "A Raspberry Pi, camera, breadboard and buzzer taped to a sheet of cardboard",
         caption: "Mostly tape",
         shape: "tall",
       },
       {
-        src: "/images/projects/visionassist/hackathon-table.jpg",
+        src: "/images/projects/visionassist/hackathon-table.webp",
+        width: 630,
         alt: "A hackathon table with a laptop, an Arduino, snacks, energy drinks and a UB Hacking towel",
         caption: "Hackathon fuel",
         shape: "tall",
@@ -451,12 +467,14 @@ export const PROJECTS: Project[] = [
     photos: [
       {
         src: "/images/projects/aiaa/home.webp",
+        width: 1100,
         alt: "The AIAA home page: large yellow letters over a starry sky with a satellite and a space shuttle",
         caption: "ubaiaa.github.io",
         shape: "window",
       },
       {
         src: "/images/projects/aiaa/calendar.webp",
+        width: 1100,
         alt: "The AIAA calendar page, with a purple menu bar above a month view of events",
         caption: "ubaiaa.github.io/Dashboard.html",
         shape: "window",

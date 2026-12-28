@@ -44,7 +44,7 @@ export function PhotoWall({ photos, layout, ready, delay = 0.15 }: PhotoWallProp
         className={`${styles.board} ${open !== null ? styles.picked : ""}`}
         data-layout={layout ?? photos.length}
       >
-        {photos.map(({ src, alt, caption, shape }, i) => (
+        {photos.map(({ src, width, alt, caption, shape }, i) => (
           <li key={src} className={`${styles.spot} ${styles[shape]} ${open === i ? styles.open : ""}`}>
             <motion.button
               type="button"
@@ -59,7 +59,15 @@ export function PhotoWall({ photos, layout, ready, delay = 0.15 }: PhotoWallProp
               transition={{ type: "spring", stiffness: 260, damping: 20, delay: delay + i * 0.13 }}
             >
               {shape === "window" && <span className={styles.bar} aria-hidden><span>{caption}</span></span>}
-              <img src={src} alt={alt} loading="lazy" draggable={false} />
+              <img
+                src={src}
+                srcSet={`${src.replace(".webp", "-sm.webp")} ${shape === "window" ? 640 : Math.min(480, width - 1)}w, ${src} ${width}w`}
+                sizes="auto, 320px"
+                alt={alt}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
               {shape !== "window" && (
                 <>
                   <span className={styles.caption}>{caption}</span>

@@ -217,6 +217,7 @@
   border: 1px solid var(--glass-border);
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
   backdrop-filter: blur(18px) saturate(1.6);
+  @include unblurred;
 }
 
 .main {

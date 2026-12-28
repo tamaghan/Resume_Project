@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { CONTACT } from "@/data/resume";
-import { lottieHover } from "@/components/ui/Lottie";
+import { Lottie, lottieHover } from "@/components/ui/Lottie";
+import { placeOnPage } from "@/components/ui/pageLayout";
 import { SOCIALS } from "@/components/ui/socials";
 import styles from "./rails.module.scss";
 
@@ -13,16 +14,16 @@ export function SideRails() {
 
   useEffect(() => {
     const update = () => {
-      const about = document.getElementById("about");
-      const contact = document.getElementById("contact");
+      const about = placeOnPage("about");
+      const contact = placeOnPage("contact");
       if (!about || !contact) return;
       const vh = window.innerHeight;
-      const room = document.getElementById("arts")?.getBoundingClientRect();
-      const inGallery = !!room && room.top < vh * 0.9 && room.bottom > vh * 0.4;
-      const contactTop = contact.getBoundingClientRect().top;
+      const y = window.scrollY;
+      const room = placeOnPage("arts");
+      const inGallery = !!room && room.top - y < vh * 0.9 && room.top + room.height - y > vh * 0.4;
       // The wall slides past the full width of the screen, so it needs both edges clear.
-      if (inGallery || about.getBoundingClientRect().top > vh * 0.12) setState("hidden");
-      else if (contactTop < vh * 0.45) setState("contact");
+      if (inGallery || about.top - y > vh * 0.12) setState("hidden");
+      else if (contact.top - y < vh * 0.45) setState("contact");
       else setState("page");
     };
     update();
@@ -39,7 +40,7 @@ export function SideRails() {
       <div className={styles.socials}>
         {SOCIALS.map(({ label, href, lottie, speed }) => (
           <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} {...lottieHover}>
-            <lottie-player src={lottie} background="transparent" speed={speed} />
+            <Lottie src={lottie} speed={speed} />
           </a>
         ))}
       </div>

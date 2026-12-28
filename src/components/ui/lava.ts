@@ -90,10 +90,9 @@ export interface LavaFrame {
   tones: Rgb[];
 }
 
-// The edges are soft enough that half the resolution looks the same as all of it.
-const SCALE = 2;
-
-export function createLava(canvas: HTMLCanvasElement): ((frame: LavaFrame) => void) | null {
+// The edges are soft enough that drawing at a fraction of the resolution looks the same. scale is how
+// many CSS pixels share one drawn pixel.
+export function createLava(canvas: HTMLCanvasElement, scale: number): ((frame: LavaFrame) => void) | null {
   const gl = canvas.getContext("webgl", { antialias: false, depth: false });
   const program = gl?.createProgram();
   if (!gl || !program) return null;
@@ -124,12 +123,12 @@ export function createLava(canvas: HTMLCanvasElement): ((frame: LavaFrame) => vo
   const darkness = at("uDark");
   const blobs = at("uBlobs");
   const colors = at("uTones");
-  gl.uniform1f(at("uScale"), SCALE);
+  gl.uniform1f(at("uScale"), scale);
   const placed = new Float32Array(BLOBS.length * 3);
 
   return ({ width, height, bleedX, bleedY, windowWidth, windowHeight, seconds, dark, tones }) => {
-    const w = Math.ceil(width / SCALE);
-    const h = Math.ceil(height / SCALE);
+    const w = Math.ceil(width / scale);
+    const h = Math.ceil(height / scale);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;

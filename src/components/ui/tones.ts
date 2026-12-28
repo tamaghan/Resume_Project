@@ -1,3 +1,5 @@
+import { placeOnPage } from "./pageLayout";
+
 export type Rgb = [number, number, number];
 
 // One colour for each current in the lava, in the order the currents are listed there.
@@ -61,9 +63,9 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
 export function tonesInView(dark: number): Rgb[] {
   let tones = ABOUT.light.map((color, i) => mix(color, ABOUT.dark[i], dark));
   for (const [id, palette] of SECTIONS) {
-    const section = document.getElementById(id);
+    const section = placeOnPage(id);
     if (!section) continue;
-    const top = section.getBoundingClientRect().top / window.innerHeight;
+    const top = (section.top - window.scrollY) / window.innerHeight;
     if (top >= 1) break;
     const weight = smooth((1 - top) / 0.67);
     tones = tones.map((color, i) => mix(color, mix(palette.light[i], palette.dark[i], dark), weight));

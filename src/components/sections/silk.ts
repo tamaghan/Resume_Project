@@ -78,9 +78,9 @@ function createPainter(): Painter | null {
 
 const toRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
-export function paintSilk(target: HTMLCanvasElement, palette: Palette, seed: number, seconds: number) {
-  const width = target.clientWidth;
-  const height = target.clientHeight;
+export function paintSilk(target: HTMLCanvasElement, palette: Palette, seed: number, seconds: number, scale: number) {
+  const width = Math.round(target.clientWidth * scale);
+  const height = Math.round(target.clientHeight * scale);
   if (!width || !height) return;
   if (painter === undefined) painter = createPainter();
   const context = target.getContext("2d");

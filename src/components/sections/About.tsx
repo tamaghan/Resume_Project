@@ -41,7 +41,14 @@ export function About({ scramble, interactive }: AboutProps) {
         </div>
 
         <div className={styles.photo}>
-          <img src="/images/portrait.jpg" alt="Tamaghan Maurya smiling at a restaurant table" width={900} height={900} />
+          <img
+            src="/images/portrait.webp"
+            srcSet="/images/portrait-480.webp 480w, /images/portrait.webp 900w"
+            sizes="(max-width: 950px) 62vw, 400px"
+            decoding="async"
+            alt="Tamaghan Maurya smiling at a restaurant table" width={900}
+            height={900}
+          />
         </div>
       </div>
     </section>

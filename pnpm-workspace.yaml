@@ -2,3 +2,7 @@ allowBuilds:
   '@parcel/watcher': set this to true or false
   sharp: set this to true or false
   unrs-resolver: set this to true or false
+# Next and typescript-eslint pin older versions of these with known vulnerabilities.
+overrides:
+  next>postcss: 8.5.23
+  '@typescript-eslint/typescript-estree>minimatch': 11.0.28

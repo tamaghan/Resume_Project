@@ -45,7 +45,7 @@
 }
 
 .glass {
-  @include glass(14px);
+  @include glass(14px, $always: true);
   display: grid;
   place-items: center;
   width: 38px;

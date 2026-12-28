@@ -138,6 +138,7 @@ interface Props {
   veiledClass: string;
   // Off for reduced motion: the lid still opens, but the camera stays put.
   zoom: boolean;
+  onLidMoving: (moving: boolean) => void;
   onReady: () => void;
   onDocked: (docked: boolean) => void;
 }
@@ -149,7 +150,7 @@ const target = new THREE.Vector3();
 const direction = new THREE.Vector3();
 const normal = new THREE.Vector3();
 
-export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onReady, onDocked }: Props) {
+export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onLidMoving, onReady, onDocked }: Props) {
   const { scene } = useGLTF(MODEL_URL);
   const reduceMotion = useReducedMotion();
 
@@ -157,6 +158,7 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onReady,
   const ready = useRef(false);
   const docked = useRef(false);
   const introTime = useRef(0);
+  const lid = useRef({ angle: 0, moving: true });
   const lidParts = useRef<THREE.Object3D[]>([]);
   const lidRig = useRef<THREE.Group>(null);
   const screenLights = useRef<(THREE.RectAreaLight | null)[]>([]);
@@ -223,6 +225,13 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onReady,
           smooth(phase(p, 0, 0.12)),
         );
     const angle = lerp(LID_SHUT, lerp(LID_AJAR, LID_OPEN, opened), intro);
+    const moving = Math.abs(angle - lid.current.angle) > 1e-4;
+    // The first frames of the intro hold still, so nothing counts as settled before it is over.
+    if (moving !== lid.current.moving && (moving || introTime.current > INTRO_DELAY + INTRO_DURATION)) {
+      lid.current.moving = moving;
+      onLidMoving(moving);
+    }
+    lid.current.angle = angle;
     for (const part of [...lidParts.current, lidRig.current]) {
       part?.position.set(0, HINGE_Y, HINGE_Z);
       if (part) part.rotation.x = angle;
@@ -241,10 +250,10 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onReady,
       light.intensity = 2.1 * intro * veil.value;
     });
 
-    const lid = lidRig.current;
+    const rig = lidRig.current;
     const cam = camera as THREE.PerspectiveCamera;
-    if (!lid) return;
-    lid.updateWorldMatrix(true, false);
+    if (!rig) return;
+    rig.updateWorldMatrix(true, false);
 
     const layout = layoutScreen(size.width, size.height);
     const flight = zoom ? smooth(phase(p, ZOOM_START, ZOOM_END)) : 0;
@@ -259,8 +268,8 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onReady,
     const endDistance = (size.height * layout.unit * MODEL_SCALE) / (2 * TAN_HALF_FOV);
 
     // Ends square-on to the display. Distance shrinks geometrically so the zoom speed feels even.
-    endTarget.set(0, PANEL.centerY, PANEL.z).applyMatrix4(lid.matrixWorld);
-    normal.set(0, 0, 1).transformDirection(lid.matrixWorld);
+    endTarget.set(0, PANEL.centerY, PANEL.z).applyMatrix4(rig.matrixWorld);
+    normal.set(0, 0, 1).transformDirection(rig.matrixWorld);
     target.lerpVectors(startTarget, endTarget, flight);
     direction.copy(startOffset).normalize().lerp(normal, flight).normalize();
     const distance = startOffset.length() * Math.pow(endDistance / startOffset.length(), flight);
@@ -278,12 +287,14 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onReady,
     if (!zoom) return;
 
     const screen = screenRef.current;
-    if (screen) {
+    const shown = opened > 0.02;
+    // Nothing to place while the page on the display can't be seen.
+    if (screen && (shown || screen.style.opacity !== "0")) {
       const { bleedX, bleedY, unit } = layout;
       const radius = 0.016 * (size.width + 2 * bleedX) * (1 - flight);
-      screen.style.transform = projectScreen(lid, cam, size.width, size.height, unit);
+      screen.style.transform = projectScreen(rig, cam, size.width, size.height, unit);
       screen.style.clipPath = `inset(${-bleedY}px ${-bleedX}px calc(100% - ${size.height + bleedY}px) round ${radius}px)`;
-      screen.style.opacity = opened > 0.02 ? "1" : "0";
+      screen.style.opacity = shown ? "1" : "0";
       screen.style.setProperty("--veil", String(veil.value));
       screen.classList.toggle(veiledClass, veil.value > 0);
       screen.style.setProperty("--notch", String(1 - phase(flight, 0.45, 0.8)));

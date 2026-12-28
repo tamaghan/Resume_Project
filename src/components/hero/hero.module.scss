@@ -129,11 +129,23 @@
 
 .letter { display: inline-block; }
 
+// Plain CSS, so the name can appear before any script has loaded.
+.dropsIn { animation: dropIn 0.9s calc(0.25s + var(--order) * 0.05s) var(--ease-out) backwards; }
+
+@keyframes dropIn {
+  from { transform: translateY(60%); opacity: 0; filter: blur(10px); }
+}
+
 .role {
   margin-top: 0.7rem;
   color: var(--red-text);
   font-size: clamp(1.15rem, 2vw, 1.6rem);
   font-weight: 500;
+  animation: riseIn 0.9s 1s var(--ease-out) backwards;
+}
+
+@keyframes riseIn {
+  from { transform: translateY(24px); opacity: 0; }
 }
 
 .canvas {

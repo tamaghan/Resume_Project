@@ -42,7 +42,7 @@
     &:hover { background: var(--glass-hi); transform: translateX(3px); }
   }
 
-  lottie-player { width: 2.3rem; }
+  [data-lottie] { width: 2.3rem; }
 }
 
 .email {
@@ -58,4 +58,4 @@
   &:hover { color: var(--red-text); }
 }
 
-:global(html.dark) .socials lottie-player { filter: invert(1); }
+:global(html.dark) .socials [data-lottie] { filter: invert(1); }

@@ -67,6 +67,7 @@
     // Strong enough that the folder underneath is only colour, never readable.
     -webkit-backdrop-filter: blur(22px) saturate(1.6);
     backdrop-filter: blur(22px) saturate(1.6);
+    @include unblurred;
     box-shadow:
       inset 0 1px 0 var(--glass-specular),
       inset 1px 0 0 var(--glass-specular-soft),

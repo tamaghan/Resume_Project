@@ -149,7 +149,7 @@
   border-radius: 16px;
   background: linear-gradient(140deg, #1452ff, #0aa9d8);
 
-  lottie-player { width: 2.1rem; height: 2.1rem; }
+  [data-lottie] { width: 2.1rem; height: 2.1rem; }
 }
 
 
@@ -212,10 +212,10 @@
     &:hover { background: var(--glass-hi); transform: translateY(-3px); }
   }
 
-  lottie-player { width: 2.3rem; }
+  [data-lottie] { width: 2.3rem; }
 }
 
-:global(html.dark) .socials lottie-player { filter: invert(1); }
+:global(html.dark) .socials [data-lottie] { filter: invert(1); }
 
 .credit {
   display: flex;

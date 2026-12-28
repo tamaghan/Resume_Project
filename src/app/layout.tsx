@@ -15,12 +15,14 @@ const ibmPlexSerif = IBM_Plex_Serif({
   subsets: ["latin"],
   variable: "--font-ibm-plex-serif",
   display: "swap",
+  preload: false,
 });
 
 const robotoMono = Roboto_Mono({
   subsets: ["latin"],
   variable: "--font-roboto-mono",
   display: "swap",
+  preload: false,
 });
 
 const playfairDisplay = Playfair_Display({
@@ -28,6 +30,7 @@ const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
   display: "swap",
+  preload: false,
 });
 
 const sassyFrass = Sassy_Frass({
@@ -35,6 +38,7 @@ const sassyFrass = Sassy_Frass({
   subsets: ["latin"],
   variable: "--font-signature",
   display: "swap",
+  preload: false,
 });
 
 const coveredByYourGrace = Covered_By_Your_Grace({
@@ -42,6 +46,7 @@ const coveredByYourGrace = Covered_By_Your_Grace({
   subsets: ["latin"],
   variable: "--font-marker",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -75,6 +80,8 @@ export default function RootLayout({
     <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/images/logo.png" />
+        {/* The only font on the first screen. */}
+        <link rel="preload" href="/fonts/Bigilla-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Production only, so local previews never count as visits */}
         {process.env.NODE_ENV === "production" && (
           <>
@@ -102,12 +109,7 @@ export default function RootLayout({
         <Script
           src="https://kit.fontawesome.com/b6d5ddd578.js"
           crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
-        {/* Lottie Web Player */}
-        <Script
-          src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
       </body>
     </html>

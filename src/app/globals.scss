@@ -66,7 +66,7 @@ html.dark {
 
 @font-face {
   font-family: bigilla;
-  src: url("/fonts/Bigilla-Bold.otf");
+  src: url("/fonts/Bigilla-Bold.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -125,8 +125,9 @@ button {
   background: rgba(255, 26, 140, 0.35);
 }
 
-lottie-player {
+[data-lottie] {
   display: block;
+  aspect-ratio: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
