@@ -115,6 +115,8 @@
 
 .reach {
   display: grid;
+  // Or the buttons stretch to fill the height when the cat's side is the taller one.
+  align-self: start;
   gap: 0.9rem;
   max-width: 28rem;
   @include tablet_landscape { max-width: none; }

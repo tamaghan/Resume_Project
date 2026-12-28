@@ -13,8 +13,6 @@ const NYC_DATE = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
 });
 
-const BORN = `born ${new Date(Date.UTC(CAT.born.year, CAT.born.month - 1, CAT.born.day)).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}`;
-
 const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 
 function describeAge(now: Date): string {
@@ -24,19 +22,19 @@ function describeAge(now: Date): string {
   const years = Math.floor(months / 12);
   if (parts.month === month && parts.day === day) return `turning ${years} today 🎂`;
   const rest = months % 12;
-  return `${count(years, "year")}${rest ? ` and ${count(rest, "month")}` : ""} old, ${BORN}`;
+  return `${count(years, "year")}${rest ? ` and ${count(rest, "month")}` : ""} old`;
 }
 
 export function Jax() {
   // Worked out after mount: the exported page can't know what day it is for the visitor.
-  const [age, setAge] = useState(BORN);
+  const [age, setAge] = useState("");
   useEffect(() => setAge(describeAge(new Date())), []);
 
   return (
     <div className={styles.jax}>
       <Reveal from="up">
         <h3>{CAT.name} might, though.</h3>
-        <p>My cat and head of security, {age}.</p>
+        <p>My cat and head of security{age && `, ${age}`}.</p>
       </Reveal>
       <div className={styles.prints}><PhotoWall photos={CAT.photos} layout="row" /></div>
     </div>
