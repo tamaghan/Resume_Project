@@ -1,0 +1,281 @@
+@use "../../styles/mixins" as *;
+
+.contact {
+  --map-height: 46rem;
+  position: relative;
+  overflow: clip;
+
+  > section { padding-bottom: 1.5rem; }
+
+  @include tablet_landscape { --map-height: 38rem; }
+  @include phone { --map-height: 30rem; }
+}
+
+// The box keeps the drawing's own proportions, so the pin can be placed in percentages.
+.map {
+  position: absolute;
+  // On narrow laptops it slides off the edge so the cards never cover the pin.
+  right: min(0px, 100% - 74.2rem);
+  bottom: 0;
+  height: var(--map-height);
+  aspect-ratio: 1379 / 673;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: grayscale(1) brightness(1.08);
+    // The land lets the lava through and the water only tints it.
+    mix-blend-mode: multiply;
+    mask-image: linear-gradient(90deg, transparent 22%, #000 56%), linear-gradient(transparent, #000 24%);
+    mask-composite: intersect;
+  }
+
+  // Centred on the pin instead of the right edge, clear of the saying below it.
+  @include tablet_landscape {
+    right: calc(50% - var(--map-height) * 0.78);
+    img { mask-image: linear-gradient(90deg, transparent 22%, #000 56%), linear-gradient(transparent, #000 30%, #000 72%, transparent); }
+  }
+
+  // Lifted above the social icons, and left enough for the label to fit beside the pin.
+  @include phone { right: calc(68% - var(--map-height) * 0.78); bottom: 7rem; }
+}
+
+:global(html.dark) .map img {
+  filter: grayscale(1) brightness(0.52) contrast(4) brightness(0.35);
+  mix-blend-mode: screen;
+}
+
+// Its tip stands where the pin in the drawing does, and its head hides that one.
+.pin {
+  --tip-x: 61.9%;
+  --tip-y: 59.2%;
+  position: absolute;
+  top: var(--tip-y);
+  left: var(--tip-x);
+  width: 0;
+  height: 0;
+
+  &::before,
+  &::after { content: ""; position: absolute; }
+
+  &::before {
+    bottom: 0;
+    left: -13px;
+    width: 26px;
+    height: calc(var(--map-height) * 0.041 + 13px);
+    background:
+      radial-gradient(circle at 9px 9px, #fff 0 2.5px, transparent 4px) 0 0 / 26px 26px no-repeat,
+      radial-gradient(circle at 13px 13px, var(--red) 12.5px, transparent 13px) 0 0 / 26px 26px no-repeat,
+      linear-gradient(var(--black), var(--black)) 50% 100% / 3px calc(100% - 20px) no-repeat;
+    filter: drop-shadow(0 6px 6px rgba(20, 22, 30, 0.3));
+    opacity: 0;
+  }
+
+  &::after {
+    top: -9px;
+    left: -22px;
+    width: 44px;
+    height: 18px;
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    opacity: 0;
+  }
+}
+
+.landed .pin {
+  &::before { animation: drop 0.7s 0.25s both; }
+  &::after { animation: ripple 2.6s 0.75s ease-out infinite; }
+}
+
+.place {
+  @include glass(12px);
+  position: absolute;
+  top: 53.4%;
+  left: calc(61.9% + 28px);
+  margin: 0;
+  padding: 0.55rem 1rem 0.6rem;
+  border-radius: 18px;
+  color: var(--black);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  translate: 0 -50%;
+
+  span { display: block; color: var(--text-muted); font-size: 0.86rem; }
+
+  @include phone { padding: 0.45rem 0.8rem 0.5rem; font-size: 0.86rem; span { font-size: 0.8rem; } }
+}
+
+.reach {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 28rem;
+  @include tablet_landscape { max-width: none; }
+}
+
+.hello {
+  margin: 0;
+  font-family: var(--font-playfair), serif;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.intro { margin: 0.5rem 0 0.8rem; color: var(--text-muted); font-size: 1.05rem; }
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover .value { color: var(--red-text); }
+}
+
+.tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(140deg, #1452ff, #0aa9d8);
+
+  lottie-player { width: 2.1rem; height: 2.1rem; }
+}
+
+
+.text { min-width: 0; }
+.label { display: block; color: var(--text-muted); font-size: 0.86rem; line-height: 1.3; }
+.value { display: block; overflow-wrap: anywhere; font-weight: 600; line-height: 1.4; transition: color 0.3s; }
+
+.copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+
+  &:hover { background: var(--glass-hi); color: var(--black); }
+
+  // Only the icon shows, so the address fits on one line. Screen readers still hear "Copied".
+  @include phone {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    font-size: 1.05rem;
+    span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.6rem; }
+
+.footer {
+  margin-top: 7rem;
+  // Leaves a window onto the pin between the buttons and the saying.
+  @include tablet_landscape { margin-top: 25rem; }
+  @include phone { margin-top: 17rem; }
+}
+
+.socials {
+  display: flex;
+  gap: 0.4rem;
+  // Lines the first icon, not its hit area, up with the text below.
+  margin: 0 0 0.6rem -0.25rem;
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    transition: background 0.3s, transform 0.35s var(--ease-out);
+
+    &:hover { background: var(--glass-hi); transform: translateY(-3px); }
+  }
+
+  lottie-player { width: 2.3rem; }
+}
+
+:global(html.dark) .socials lottie-player { filter: invert(1); }
+
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.heart { width: 46px; }
+
+:global(html.dark) .heart { filter: invert(1) hue-rotate(180deg); }
+
+.signature {
+  margin-left: 0.6rem;
+  font-family: var(--font-signature), cursive;
+  font-size: 3rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  @include phone { margin-left: 0; font-size: 2.6rem; }
+}
+
+// The nav's progress line, frosted: one soft blend of the site's accents with its light falling below.
+.themeLine {
+  --blend: linear-gradient(90deg in oklab, var(--blue), var(--cyan) 34%, var(--red) 68%, var(--orange));
+  position: relative;
+  height: 8px;
+  margin: 1.1rem 0 0.6rem;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--blend);
+  }
+
+  &::before { inset: 5px 1% -7px; opacity: 0.4; filter: blur(12px); }
+
+  &::after {
+    opacity: 0.82;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  }
+}
+
+@keyframes drop {
+  0% { opacity: 0; transform: translateY(-120px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  60% { opacity: 1; transform: none; animation-timing-function: ease-out; }
+  78% { transform: translateY(-12px); animation-timing-function: ease-in; }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes ripple {
+  from { opacity: 0.8; transform: scale(0.2); }
+  to { opacity: 0; transform: scale(1.7); }
+}

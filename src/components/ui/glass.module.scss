@@ -1,0 +1,86 @@
+@use "../../styles/mixins" as *;
+
+@mixin sheen($size) {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle $size at var(--mx, 50%) var(--my, 0%),
+      var(--glass-sheen),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+
+  &:hover::before { opacity: 1; }
+
+  > * { position: relative; }
+}
+
+.card {
+  @include glass(18px);
+  @include sheen(320px);
+  position: relative;
+  border-radius: 28px;
+  padding: 2rem;
+  transition: transform 0.5s var(--ease-out);
+
+  &:hover { transform: translateY(-4px); }
+
+  @include phone { padding: 1.4rem; border-radius: 22px; }
+}
+
+.button {
+  @include glass(10px);
+  @include sheen(70px);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0.55em 1.25em;
+  border-radius: 999px;
+  color: var(--black);
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 0.35s var(--ease-out), color 0.25s;
+
+  &:hover { transform: translateY(-2px) scale(1.03); color: var(--red-text); }
+  &:active { transform: scale(0.97); transition-duration: 0.1s; }
+
+  svg { flex-shrink: 0; font-size: 0.95em; }
+}
+
+.solid {
+  --glass-hi: rgba(62, 68, 74, 0.94);
+  --glass-lo: rgba(33, 37, 41, 0.92);
+  --glass-mid: rgba(44, 49, 54, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-specular: rgba(255, 255, 255, 0.35);
+  --glass-specular-soft: rgba(255, 255, 255, 0.1);
+  --glass-sheen: rgba(255, 255, 255, 0.25);
+  color: #f4f9f9;
+
+  &:hover { color: #fff; }
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.srOnly {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -1,0 +1,189 @@
+@use "../../styles/mixins" as *;
+
+.wrap {
+  display: grid;
+  min-width: 0;
+  padding: 14px;
+  @include tablet_potrait { padding: 10px; }
+}
+
+// The folder tab already shows this, so it is only for screen readers.
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sheets {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: grid-template-columns 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+  // The sheet being read gets the room, so its text fits without making the folder taller.
+  &[data-open="0"] { grid-template-columns: 2.3fr 1fr 1fr; }
+  &[data-open="1"] { grid-template-columns: 1fr 2.3fr 1fr; }
+  &[data-open="2"] { grid-template-columns: 1fr 1fr 2.3fr; }
+
+  @include tablet_potrait { &, &[data-open] { grid-template-columns: minmax(0, 1fr); } }
+}
+
+.sheet {
+  --red: color-mix(in srgb, var(--to) 80%, #000);
+  --red-text: color-mix(in srgb, var(--to) 64%, #000);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  // Two sheets, as in the other folders.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 6px;
+    background: var(--paper-back);
+    box-shadow: 0 1px 2px rgba(12, 14, 40, 0.16), 0 8px 18px -10px rgba(12, 14, 40, 0.35);
+  }
+
+  &::before { transform: rotate(1deg); }
+  &:nth-child(even)::before { transform: rotate(-1deg); }
+  @include tablet_potrait { &::before, &:nth-child(even)::before { transform: translate(3px, 4px); } }
+  &::after { background: radial-gradient(circle, var(--paper-dot) 1px, transparent 1.4px) 0 0 / 20px 20px var(--paper); }
+}
+
+:global(html.dark) .sheet {
+  --red: color-mix(in srgb, var(--to) 72%, #fff);
+  --red-text: color-mix(in srgb, var(--to) 55%, #fff);
+}
+
+.cover {
+  position: relative;
+  flex: none;
+  height: 12.4rem;
+  margin: 8px 8px 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: linear-gradient(160deg, var(--from), var(--to) 52%, var(--glow));
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @include tablet_landscape { height: 10rem; }
+
+  // Folds down to a strip of colour to make room for the text.
+  @media (min-width: 751px) {
+    .sheets:has([aria-expanded="true"]) & { height: 8.6rem; }
+    .sheets .sheet:has([aria-expanded="true"]) & { height: 1.1rem; }
+    .sheet:has([aria-expanded="true"]) & .headline { opacity: 0; }
+  }
+}
+
+.headline {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem 1rem 0.9rem;
+  background: linear-gradient(transparent, rgba(8, 6, 24, 0.62));
+  color: #fff;
+  font-family: var(--font-playfair), serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.18;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+  transition: opacity 0.25s;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+
+.meta {
+  // Always two lines, so the names line up across the row.
+  display: grid;
+  gap: 0.1rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.context { color: var(--red-text); font-weight: 600; }
+
+.name {
+  margin-top: 0.5rem;
+  font-family: var(--font-playfair), serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.details { overflow: hidden; }
+
+.points {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.8rem 0 0 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.52;
+  list-style-type: disc;
+
+  li::marker { color: var(--red); }
+}
+
+.toggle {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--red-text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+
+  &:hover { text-decoration-color: currentColor; }
+}
+
+.utilized {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--to) 15%, transparent);
+    color: var(--red-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+}
+
+// Keeps the buttons level across the row.
+.links {
+  margin-top: auto;
+  padding-top: 0.2rem;
+
+  > div { gap: 0.4rem; }
+
+  // Small enough for three in a row. Below this width the cards are wide and buttons stay finger-sized.
+  @media (min-width: 751px) {
+    a { min-height: 36px; padding: 0.35em 0.75em; font-size: 0.8rem; }
+  }
+}

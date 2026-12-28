@@ -1,0 +1,29 @@
+.scramble { position: relative; }
+
+// The real letter stays in the flow, invisible, so the line never shifts as glyphs change.
+.scrambled {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+
+  &::after {
+    content: attr(data-glyph);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-roboto-mono), monospace;
+    font-size: 0.72em;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    -webkit-text-fill-color: var(--red-text);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

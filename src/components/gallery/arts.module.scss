@@ -1,0 +1,200 @@
+@use "../../styles/mixins" as *;
+
+// A room of its own: Klein blue in both themes, and no lava behind it.
+// It is as tall as the wall is long, so scrolling down can walk along it.
+.room {
+  position: relative;
+  height: calc(100vh + var(--travel, 0px));
+  background: #0a2bc4;
+  color: #fff;
+
+  @include phone { height: auto; }
+}
+
+.stage {
+  --top: 8.5rem;
+  --space: max(20rem, calc(100vh - var(--top) - 4rem));
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+
+  @include phone {
+    --top: 8rem;
+    --space: clamp(20rem, calc(100svh - 13rem), 34rem);
+    position: relative;
+    height: auto;
+    padding-bottom: 4rem;
+  }
+}
+
+// The same bar and number every section has, here fixed to the room like signage.
+.sign {
+  position: absolute;
+  top: 6.3rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1180px, calc(100% - 2 * var(--gutter)));
+  transform: translateX(-50%);
+  font-family: var(--font-roboto-mono), monospace;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 4px;
+
+  i { width: 36px; height: 4px; background: #fff; }
+}
+
+.view {
+  padding-top: var(--top);
+
+  @include phone {
+    // Room for the light and shadows, which a scrolling box would cut off.
+    padding-bottom: 3rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+}
+
+.wall {
+  display: flex;
+  gap: clamp(4rem, 9vw, 9rem);
+  width: max-content;
+  height: var(--space);
+  padding-inline: max(var(--gutter), calc((100vw - 1180px) / 2));
+
+  @include phone { gap: 2.6rem; }
+}
+
+.header {
+  align-self: center;
+  margin-right: clamp(0rem, 3vw, 4rem);
+
+  h2 {
+    margin: 0 0 0 -0.03em;
+    font-family: var(--font-playfair), serif;
+    font-size: min(31vw, 62vh, 30rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  p {
+    max-width: 17rem;
+    margin-top: 2.2rem;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  @include phone {
+    h2 { font-size: 36vw; }
+    p { max-width: 14rem; margin-top: 1.2rem; }
+  }
+}
+
+.hanging {
+  display: grid;
+  gap: 1.2rem;
+
+  // Stacked pairs hang close together, as one set.
+  &:has(figure + figure) + &:has(figure + figure) { margin-left: calc(clamp(4rem, 9vw, 9rem) * -0.72); }
+
+  @include phone {
+    scroll-snap-align: center;
+    &:has(figure + figure) + &:has(figure + figure) { margin-left: -1.4rem; }
+  }
+}
+
+.hung {
+  --label: 2.4rem;
+  --border: 7px;
+  --h: min(calc((var(--space) - var(--label) - 2 * var(--border)) * var(--size)), calc(80vw / var(--ratio)));
+  position: relative;
+  margin: 0;
+}
+
+// A spotlight on the wall behind, brightest above the frame. Below every painting, so it never hazes a neighbour.
+.light {
+  position: absolute;
+  z-index: -1;
+  inset: -34% -48% -14%;
+  background: radial-gradient(closest-side, rgba(130, 168, 255, 0.85), rgba(96, 136, 255, 0.45) 50%, rgba(70, 110, 255, 0.14) 78%, transparent);
+  opacity: 0;
+  transition: opacity 1.8s 0.3s ease-out;
+  pointer-events: none;
+}
+
+// How far along the wall you are.
+.walked {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #fff;
+  transform-origin: 0 50%;
+
+  @include phone { display: none; }
+}
+
+.frame {
+  position: relative;
+  display: block;
+  padding: 7px;
+  border: 0;
+  background: #fff;
+  box-shadow:
+    0 2px 3px rgba(0, 6, 50, 0.3),
+    0 14px 22px -6px rgba(0, 6, 50, 0.45),
+    0 50px 60px -22px rgba(0, 6, 50, 0.6);
+  cursor: zoom-in;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s var(--ease-out), transform 1.1s var(--ease-out);
+
+  &:focus-visible { outline-color: #fff; }
+
+  @include phone { padding: 5px; }
+}
+
+.canvas {
+  display: block;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: calc(var(--h) * var(--ratio));
+    height: var(--h);
+    transform: scale(1.12);
+    transition: transform 1.6s var(--ease-out);
+  }
+}
+
+.label {
+  position: relative;
+  display: flex;
+  gap: 0.9rem;
+  align-items: baseline;
+  height: 1.3rem;
+  margin-top: 1.1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 0.9s 0.5s;
+
+  span { font-family: var(--font-roboto-mono), monospace; font-size: 0.8rem; font-weight: 400; }
+
+  white-space: nowrap;
+}
+
+.seen {
+  .light, .label { opacity: 1; }
+  .frame { opacity: 1; transform: none; }
+  img { transform: none; }
+  .frame:hover img { transform: scale(1.035); }
+}
