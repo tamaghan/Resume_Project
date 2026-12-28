@@ -5,8 +5,8 @@ import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { useTheme } from "next-themes";
 import { NAV_LINKS } from "@/data/resume";
 import { useGallery } from "@/components/gallery/GalleryContext";
-import { Logo } from "@/components/ui/Logo";
 import { trackSheen } from "@/components/ui/Glass";
+import { LogoCoin } from "./LogoCoin";
 import { PullCord } from "./PullCord";
 import { ThemeSwitch } from "./ThemeSwitch";
 import styles from "./nav.module.scss";
@@ -38,10 +38,30 @@ function useActiveSection(links: readonly NavLink[]): string {
   return active;
 }
 
+// The top edge of the watched area is the line the active link goes by, and it has no bottom, so About
+// only leaves it by scrolling up and out, even when a link jumps straight past.
+function usePastAbout(): boolean {
+  const [past, setPast] = useState(false);
+
+  useEffect(() => {
+    const about = document.getElementById("about");
+    if (!about) return;
+    const observer = new IntersectionObserver(
+      (entries) => setPast(!entries[entries.length - 1].isIntersecting),
+      { rootMargin: "-45% 0px 1000000px 0px" },
+    );
+    observer.observe(about);
+    return () => observer.disconnect();
+  }, []);
+
+  return past;
+}
+
 export function Nav() {
   const { open: galleryOpen } = useGallery();
   const links = galleryOpen ? WITH_ARTS : NAV_LINKS;
   const active = useActiveSection(links);
+  const pastAbout = usePastAbout();
   const { resolvedTheme, setTheme } = useTheme();
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
   const [open, setOpen] = useState(false);
@@ -67,7 +87,7 @@ export function Nav() {
       <PullCord onPull={toggleTheme} hidden={open} />
       <nav className={`${styles.bar} ${active === "arts" ? styles.inGallery : ""}`} aria-label="Main" onPointerMove={trackSheen}>
         <a href="#top" className={styles.logo} aria-label="Back to top">
-          <Logo size={34} />
+          <LogoCoin resting={active === "about"} />
         </a>
 
         <ul className={styles.links}>
@@ -91,7 +111,7 @@ export function Nav() {
           ))}
         </ul>
 
-        <span className={styles.signature}>Tamaghan Maurya</span>
+        <span className={`${styles.signature} ${pastAbout ? styles.signed : ""}`}>Tamaghan Maurya</span>
 
         <div className={styles.actions}>
           <ThemeSwitch onToggle={toggleTheme} />

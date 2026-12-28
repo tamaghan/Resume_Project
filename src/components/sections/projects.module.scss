@@ -129,6 +129,7 @@
   // Only a sliver of these shows, so they go solid and spare the browser a blur each.
   .panel::after { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--folder); }
   .tab:not(:hover)::before { filter: brightness(0.9); }
+  .haze { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 
 // The last folder has three sheets side by side instead of a picture and one sheet.
@@ -272,9 +273,20 @@
   }
 }
 
+// Blurs the folder from on top. A filter on the panel itself would switch off its glass and blur the tab too.
+.haze {
+  position: absolute;
+  inset: 0;
+  // Every other folder reorders its pictures, which would lift them over this.
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 .shade {
   position: absolute;
   inset: 0;
+  z-index: 1;
   border-radius: inherit;
   background: var(--bg);
   pointer-events: none;

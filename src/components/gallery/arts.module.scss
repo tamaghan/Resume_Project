@@ -96,25 +96,14 @@
   }
 }
 
-.hanging {
-  display: grid;
-  gap: 1.2rem;
-
-  // Stacked pairs hang close together, as one set.
-  &:has(figure + figure) + &:has(figure + figure) { margin-left: calc(clamp(4rem, 9vw, 9rem) * -0.72); }
-
-  @include phone {
-    scroll-snap-align: center;
-    &:has(figure + figure) + &:has(figure + figure) { margin-left: -1.4rem; }
-  }
-}
-
 .hung {
   --label: 2.4rem;
   --border: 7px;
   --h: min(calc((var(--space) - var(--label) - 2 * var(--border)) * var(--size)), calc(80vw / var(--ratio)));
   position: relative;
   margin: 0;
+
+  @include phone { scroll-snap-align: center; }
 }
 
 // A spotlight on the wall behind, brightest above the frame. Below every painting, so it never hazes a neighbour.

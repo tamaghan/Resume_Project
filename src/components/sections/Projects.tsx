@@ -45,6 +45,9 @@ function Folder({ name, palette, index, position, covered, className = "", onOpe
   const depth = useTransform(position, (p) => (still ? 0 : Math.min(Math.max(p - index, 0), 4)));
   const scale = useTransform(depth, (d) => 1 - d * 0.03);
   const shade = useTransform(depth, [0, 1, 4], [0, 0.28, 0.5]);
+  // Sharp until the next folder is clearly on its way, so a small scroll while reading changes nothing.
+  const softness = useTransform(depth, [0.12, 0.7], [0, 5]);
+  const defocus = useTransform(softness, (px) => (px < 0.1 ? "none" : `blur(${px.toFixed(1)}px)`));
   const [from, to, glow] = palette;
 
   return (
@@ -59,6 +62,7 @@ function Folder({ name, palette, index, position, covered, className = "", onOpe
           {name}
         </button>
         {children(inView && !covered)}
+        <motion.span className={styles.haze} style={{ backdropFilter: defocus, WebkitBackdropFilter: defocus }} aria-hidden />
         <motion.span className={styles.shade} style={{ opacity: shade }} aria-hidden />
       </motion.article>
     </li>

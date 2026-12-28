@@ -5,8 +5,20 @@ import { motion } from "framer-motion";
 import type { Photo } from "@/data/resume";
 import styles from "./photoWall.module.scss";
 
+const LIFTED = { opacity: 0, scale: 1.3, y: -24 };
+const PLACED = { opacity: 1, scale: 1, y: 0 };
+
+interface PhotoWallProps {
+  photos: Photo[];
+  layout?: "column" | "mini";
+  // For prints stuck to something that appears by itself: they wait for this, then for the delay.
+  // Without it, each one lands as it scrolls into view.
+  ready?: boolean;
+  delay?: number;
+}
+
 // Instax prints under magnets, or screenshots in browser windows. Picking one brings it to the front, straight and large.
-export function PhotoWall({ photos, layout }: { photos: Photo[]; layout?: "column" | "mini" }) {
+export function PhotoWall({ photos, layout, ready, delay = 0.15 }: PhotoWallProps) {
   const ref = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -40,10 +52,11 @@ export function PhotoWall({ photos, layout }: { photos: Photo[]; layout?: "colum
               aria-expanded={open === i}
               onClick={() => setOpen(open === i ? null : i)}
               onBlur={() => setOpen((now) => (now === i ? null : now))}
-              initial={{ opacity: 0, scale: 1.3, y: -24 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              initial={LIFTED}
+              animate={ready ? PLACED : undefined}
+              whileInView={ready === undefined ? PLACED : undefined}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.15 + i * 0.13 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20, delay: delay + i * 0.13 }}
             >
               {shape === "window" && <span className={styles.bar} aria-hidden><span>{caption}</span></span>}
               <img src={src} alt={alt} loading="lazy" draggable={false} />

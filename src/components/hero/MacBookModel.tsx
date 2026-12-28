@@ -40,6 +40,11 @@ const INTRO_DURATION = 2.2;
 const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(13));
 const START = { height: 1.62, width: 1.68, eyeY: 0.13, targetY: -0.13 };
 
+// Phones have room to spare below the laptop, so it sits lower there, by this share of the height.
+// The title moves down by the same amount in hero.module.scss.
+const PHONE_WIDTH = 599;
+const PHONE_DROP = 0.12;
+
 const lerp = THREE.MathUtils.lerp;
 const phase = (p: number, s: number, e: number) => THREE.MathUtils.clamp((p - s) / (e - s), 0, 1);
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -261,6 +266,9 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onReady,
     const distance = startOffset.length() * Math.pow(endDistance / startOffset.length(), flight);
     cam.position.copy(target).addScaledVector(direction, distance);
     cam.lookAt(target);
+    // Slides the picture rather than the laptop, so its perspective and the zoom's end stay the same.
+    const drop = size.width <= PHONE_WIDTH ? PHONE_DROP * size.height * (1 - flight) : 0;
+    cam.setViewOffset(size.width, size.height, 0, -drop, size.width, size.height);
     cam.updateMatrixWorld();
 
     if (!ready.current) {

@@ -244,9 +244,8 @@ export const EXPERIENCES: Experience[] = [
     stamp: { name: "AIAA UB Chapter", shape: "scallop" },
     note: { label: "Seat", value: "Co-pilot" },
     points: [
-      "Increased engagement by 10% by developing website, included dashboard to help club members know events and meetings details on go. Devised and implemented google sheets as website database.",
-      "Attend AIAA conferences, preside over weekly club meetings and delegate work in absence of president.",
-      "Recruiting new students, managing volunteer opportunities, and organize events throughout semester.",
+      "Raised engagement by 10% with a club website and an events and meetings dashboard, using Google Sheets as its database.",
+      "Led weekly meetings in the president’s absence, attended AIAA conferences, recruited new students and organized events and volunteering.",
     ],
     links: [
       {
@@ -266,9 +265,8 @@ export const EXPERIENCES: Experience[] = [
     stamp: { name: "University at Buffalo", shape: "oval" },
     note: { label: "Baggage", value: "Everyone else's bugs" },
     points: [
-      "Computer Science Teaching Assistant for CSE 312, Web Applications.",
-      "Assist Associate Professor with delivery of course content.",
-      "Primary duties include conducting office hours weekly to assist students with programming theory. Grade weekly assignments and project submissions.",
+      "Helped the Associate Professor deliver CSE 312, Web Applications.",
+      "Held weekly office hours on programming theory and graded assignments and project submissions.",
     ],
     links: [
       {
@@ -287,9 +285,8 @@ export const EXPERIENCES: Experience[] = [
     stamp: { name: "The Coder School", shape: "octagon" },
     note: { label: "Meal", value: "Python, with a side of Scratch" },
     points: [
-      "Mentored students in small groups and delivered one to one programming lessons online and in-person.",
-      "Instructed students from a variety of backgrounds and ages learn to code. Students learn an array of various languages, from Block-Based Visual Coding to Python, C++ and web dev.",
-      "This position requires the knowledge of different programming languages and the ability to inspire the youth to pursue STEM fields.",
+      "Taught students of all ages and backgrounds to code, one to one and in small groups, online and in person.",
+      "Covered everything from block-based visual coding to Python, C++ and web development, and inspired young people to pursue STEM.",
     ],
     links: [
       {
@@ -309,9 +306,8 @@ export const EXPERIENCES: Experience[] = [
     stamp: { name: "Campus Living IT", shape: "dashed" },
     note: { label: "Announcement", value: "Have you tried turning it off and on?" },
     points: [
-      "The Campus Living IT group supports the business applications and hardware systems that their 250+ professionals and 8,000 students rely on for their day-to-day activities.",
-      "Maintenance and installation of desktop operating system and software images, refining existing ticketing systems, Improved creation by incorporating Lansweeper.",
-      "Monitor and troubleshoot hardware and software problems, install workstations based on user needs.",
+      "Supported the software and hardware that 250+ professionals and 8,000 students rely on, from troubleshooting to setting up workstations.",
+      "Installed and maintained desktop OS and software images, and improved the ticketing system by bringing in Lansweeper.",
     ],
     links: [
       {
@@ -440,6 +436,7 @@ export const PROJECTS: Project[] = [
     dates: "Dec 2019",
     points: [
       "Designed a personal website to display continually updated information about my skills and experiences. The project was developed with the knowledge of CSS/HTML.",
+      "The original dates back to 2019, before the age of AI. Yes, people typed their own code.",
     ],
     utilized: ["HTML", "CSS", "JavaScript", "Git", "Skrollr", "Bootstrap"],
     links: [

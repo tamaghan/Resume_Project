@@ -211,12 +211,16 @@
   flex-shrink: 0;
   font-size: 1.9rem;
   line-height: 1;
-  filter: drop-shadow(0 3px 4px var(--shadow-wide));
+  // Not a filter, which would be redrawn on every frame.
+  text-shadow: 0 3px 5px var(--shadow-wide);
 
   span { display: block; }
 }
 
-.highlight:hover .sticker span { animation: wiggle 0.7s var(--ease-out); }
+// A tap leaves touch screens hovering.
+@media (hover: hover) {
+  .highlight:hover .sticker span { animation: wiggle 0.7s var(--ease-out); }
+}
 
 .copy {
   min-width: 0;

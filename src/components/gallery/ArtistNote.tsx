@@ -18,7 +18,8 @@ export function ArtistNote({ live, children }: ArtistNoteProps) {
       <span className={styles.thread}>
         <span className={`${styles.bubble} ${styles.typing}`} aria-hidden><i /><i /><i /></span>
         <span className={`${styles.bubble} ${styles.message}`}>
-          {open ? "Gallery’s open 🖼️" : "psst, I paint. Tap me 👀"}
+          <span className={styles.wide}>{open ? "Gallery’s open 🖼️" : "psst, I paint. Tap me 👀"}</span>
+          <span className={styles.narrow}>{open ? "it’s open" : "peak it"}</span>
         </span>
       </span>
     </button>

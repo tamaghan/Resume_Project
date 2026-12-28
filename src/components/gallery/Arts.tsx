@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { motion, useInView, useMotionValue, useScroll, useTransform } from "framer-motion";
-import { PAINTINGS, WALL, type Artwork } from "@/data/gallery";
+import { PAINTINGS, type Artwork } from "@/data/gallery";
 import { useGallery } from "./GalleryContext";
 import { Lightbox } from "./Lightbox";
 import styles from "./arts.module.scss";
@@ -26,7 +26,7 @@ function Hung({ art, number, onView }: HungProps) {
     <figure
       ref={ref}
       className={`${styles.hung} ${seen ? styles.seen : ""}`}
-      style={{ "--ratio": ratio, "--size": art.size } as CSSProperties}
+      style={{ "--ratio": ratio, "--size": art.size, alignSelf: art.at } as CSSProperties}
     >
       <span className={styles.light} aria-hidden />
       <button type="button" className={styles.frame} onClick={onView} aria-label={`View ${art.title} larger`}>
@@ -96,13 +96,8 @@ function Room() {
               <h2 id="arts-title">Arts</h2>
               <p>{PAINTINGS.length} paintings, all by hand. Pick one to step closer.</p>
             </header>
-            {WALL.map(({ works, at }) => (
-              <div key={works[0].file} className={styles.hanging} style={{ alignSelf: at }}>
-                {works.map((art) => {
-                  const i = PAINTINGS.indexOf(art);
-                  return <Hung key={art.file} art={art} number={i + 1} onView={() => setViewing(i)} />;
-                })}
-              </div>
+            {PAINTINGS.map((art, i) => (
+              <Hung key={art.file} art={art} number={i + 1} onView={() => setViewing(i)} />
             ))}
           </motion.div>
         </div>

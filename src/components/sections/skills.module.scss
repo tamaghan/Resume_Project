@@ -55,9 +55,9 @@
   width: max-content;
   padding: 0;
   list-style: none;
-  animation: drift var(--loop) linear infinite;
-
-  &:hover { animation-play-state: paused; }
+  // Skills.tsx moves it from here to 0 and round again.
+  transform: translateX(-50%);
+  will-change: transform;
 
   // Spacing belongs to each tag, not a flex gap, so half the track is a whole number of copies.
   li { flex-shrink: 0; padding: 0.3rem 0.45rem; }
@@ -75,7 +75,8 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: default;
-  transition: transform 0.45s var(--ease-out), opacity 0.45s;
+  // Starts and ends gently, so changing direction halfway never shows as a jolt.
+  transition: transform 0.5s cubic-bezier(0.35, 0, 0.2, 1), opacity 0.5s;
   overflow: hidden;
 
   // The glint, parked out of sight; Skills.tsx sweeps it across.
@@ -98,13 +99,14 @@
 }
 
 // Hover is read from the list item, whose box never scales, so tags can't flicker at their edges.
-.rows:has(li:hover) .tag { transform: scale(0.86); opacity: 0.5; }
+.rows:has(li:hover) .tag { transform: scale(0.86); opacity: 0.5; transition-delay: 0.07s; }
 
 .rows .track li:hover {
   position: relative;
   z-index: 1;
 
-  .tag { transform: scale(1.28); opacity: 1; }
+  // The wait lets a passing cursor go by without every tag on its way jumping up.
+  .tag { transform: scale(1.28); opacity: 1; transition-delay: 0.07s; }
 }
 
 // A white disc keeps the darker logos readable in dark mode.
@@ -121,13 +123,8 @@
   svg { display: block; width: 1.4rem; height: 1.4rem; }
 }
 
-@keyframes drift {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rows { mask-image: none; }
-  .track { flex-wrap: wrap; justify-content: center; width: auto; animation: none; }
+  .track { flex-wrap: wrap; justify-content: center; width: auto; transform: none; }
   .copy { display: none; }
 }

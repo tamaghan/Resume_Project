@@ -51,7 +51,8 @@
   font-weight: 500;
 
   span { white-space: nowrap; }
-  @include tablet_landscape { justify-content: center; }
+  // One under the other: the job, the plus, the other job.
+  @include tablet_landscape { flex-direction: column; align-items: center; line-height: 1.45; }
 }
 
 .bio {
