@@ -1,0 +1,133 @@
+@use "../../styles/mixins" as *;
+
+.strengths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+
+  @include tablet_potrait { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+}
+
+.cell { height: 100%; }
+
+.strengths .strength {
+  height: 100%;
+  padding: 0.7rem 0.7rem 1.3rem;
+  border-radius: 22px;
+
+  h3 {
+    margin: 1.1rem 0.7rem 0.25rem;
+    font-family: var(--font-ibm-plex-serif), serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  h3 + p { margin-inline: 0.7rem; color: var(--text-muted); font-size: 0.92rem; line-height: 1.45; }
+}
+
+// Clipped and faded as one block: doing it per row would crop the tags' shadows top and bottom.
+.rows {
+  --foil-cool: rgba(80, 200, 255, 0.45);
+  --foil-core: rgba(255, 255, 255, 0.95);
+  --foil-warm: rgba(255, 110, 190, 0.45);
+  margin: 2.4rem 0 -3.5rem;
+  padding: 1.6rem 0 3.5rem;
+  overflow-x: clip;
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+
+:global(html.dark) .rows {
+  --foil-cool: rgba(90, 200, 255, 0.28);
+  --foil-core: rgba(255, 255, 255, 0.6);
+  --foil-warm: rgba(255, 130, 200, 0.28);
+}
+
+.row {
+  position: relative;
+  &:hover { z-index: 1; }
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  padding: 0;
+  list-style: none;
+  animation: drift var(--loop) linear infinite;
+
+  &:hover { animation-play-state: paused; }
+
+  // Spacing belongs to each tag, not a flex gap, so half the track is a whole number of copies.
+  li { flex-shrink: 0; padding: 0.3rem 0.45rem; }
+}
+
+.tag {
+  @include glass(0);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  position: relative;
+  padding: 0.5rem 1.2rem 0.5rem 0.55rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: default;
+  transition: transform 0.45s var(--ease-out), opacity 0.45s;
+  overflow: hidden;
+
+  // The glint, parked out of sight; Skills.tsx sweeps it across.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      120deg,
+      transparent 30%,
+      var(--foil-cool) 40%,
+      var(--foil-core) 49%,
+      var(--foil-core) 52%,
+      var(--foil-warm) 61%,
+      transparent 71%
+    );
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+}
+
+// Hover is read from the list item, whose box never scales, so tags can't flicker at their edges.
+.rows:has(li:hover) .tag { transform: scale(0.86); opacity: 0.5; }
+
+.rows .track li:hover {
+  position: relative;
+  z-index: 1;
+
+  .tag { transform: scale(1.28); opacity: 1; }
+}
+
+// A white disc keeps the darker logos readable in dark mode.
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #212529;
+  box-shadow: 0 1px 3px var(--shadow-wide);
+
+  svg { display: block; width: 1.4rem; height: 1.4rem; }
+}
+
+@keyframes drift {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rows { mask-image: none; }
+  .track { flex-wrap: wrap; justify-content: center; width: auto; animation: none; }
+  .copy { display: none; }
+}

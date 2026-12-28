@@ -1,0 +1,23 @@
+@use "sass:math";
+@use "../../styles/mixins" as *;
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  // Lifts the centre clear of the headline; the outer windows run on to fill the bottom.
+  @include tablet_potrait { top: -16%; overflow: visible; }
+}
+
+// Three windows per loop, because the screen colours repeat every three: the end matches the start.
+.zoom { animation: zoom 13.5s linear infinite; }
+.paused .zoom { animation-play-state: paused; }
+
+// Grows by a constant ratio, so the speed never seems to change.
+@keyframes zoom {
+  @for $i from 0 through 24 {
+    #{math.percentage(math.div($i, 24))} { transform: scale(#{math.pow(math.div(1, 0.6), math.div($i, 8))}); }
+  }
+}

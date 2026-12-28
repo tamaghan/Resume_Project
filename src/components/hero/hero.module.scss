@@ -1,0 +1,141 @@
+@use "../../styles/mixins" as *;
+
+.container { position: relative; }
+
+// As tall as the About section it holds: pinned while the runway scrolls past, then it moves on
+// like any other section.
+.pane {
+  position: sticky;
+  top: 0;
+  overflow: clip;
+}
+
+.runway { height: 260vh; }
+
+// Covers the stretch where About is an ordinary section, for #about links and the nav highlight.
+.anchor {
+  position: absolute;
+  top: 260vh;
+  bottom: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  background:
+    radial-gradient(ellipse 70% 34% at 50% 74%, var(--stage-pool), transparent 100%),
+    linear-gradient(180deg, var(--stage-hi) 0%, var(--stage-mid) 58%, var(--stage-lo) 100%);
+}
+
+.screen {
+  position: relative;
+  isolation: isolate;
+  transform-origin: 0 0;
+  will-change: transform;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Fills the whole laptop display, which is wider or taller than the window.
+.panel {
+  position: absolute;
+  top: calc(-1 * var(--bleed-y, 0px));
+  left: calc(-1 * var(--bleed-x, 0px));
+  width: calc(100vw + 2 * var(--bleed-x, 0px));
+  height: calc(100vh + 2 * var(--bleed-y, 0px));
+}
+
+.panel {
+  z-index: -1;
+
+  > * { position: absolute; }
+}
+
+// The page emerges from the top as the screensaver drains towards the hinge. The backdrop spans the
+// whole display but the content only the window, so each is masked to the same shape on its own.
+.veiled {
+  .panel,
+  .content {
+    mask-image: radial-gradient(
+      ellipse 140% calc(var(--veil, 0) * 300%) at 50% 100%,
+      transparent 50%,
+      #000 100%
+    );
+    mask-repeat: no-repeat;
+    mask-size: calc(100vw + 2 * var(--bleed-x, 0px)) calc(100vh + 2 * var(--bleed-y, 0px));
+  }
+
+  .content { mask-position: calc(-1 * var(--bleed-x, 0px)) calc(-1 * var(--bleed-y, 0px)); }
+}
+
+.notch {
+  position: absolute;
+  top: calc(-1 * var(--bleed-y, 0px));
+  left: 50%;
+  width: calc((100vw + 2 * var(--bleed-x, 0px)) * 0.105);
+  height: calc((100vw + 2 * var(--bleed-x, 0px)) * 0.017);
+  transform: translateX(-50%);
+  border-radius: 0 0 8px 8px;
+  background: #030304;
+  opacity: var(--notch, 0);
+}
+
+// The section has filled the window: drop every effect so it is plain page content again.
+.docked {
+  .stage,
+  .panel,
+  .notch { visibility: hidden; }
+
+  .screen {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    will-change: auto;
+    pointer-events: auto;
+  }
+}
+
+.title {
+  position: absolute;
+  top: clamp(8rem, 25vh, 16rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+
+  h1 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.32em;
+    font-family: bigilla, var(--font-playfair), serif;
+    font-size: min(7.2vw, 15vh);
+    font-weight: 400;
+    line-height: 1.04;
+
+    @include tablet_landscape { font-size: 13vw; }
+  }
+}
+
+.word {
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+  // Cancels the trailing letter-space so each word is optically centered.
+  margin-right: -0.06em;
+}
+
+.letter { display: inline-block; }
+
+.role {
+  margin-top: 0.7rem;
+  color: var(--red-text);
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 500;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}

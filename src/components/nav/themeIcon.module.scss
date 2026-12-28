@@ -1,0 +1,11 @@
+.disc, .bite, .rays { transition: transform 0.55s var(--ease-out), opacity 0.3s; }
+
+.disc { transform: scale(0.56); transform-origin: 12px 12px; }
+.bite { transform: translate(12px, -12px); }
+.rays { transform-origin: 12px 12px; }
+
+:global(html.dark) {
+  .disc { transform: none; }
+  .bite { transform: none; }
+  .rays { transform: rotate(60deg) scale(0.3); opacity: 0; }
+}

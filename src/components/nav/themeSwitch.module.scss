@@ -1,0 +1,55 @@
+@use "../../styles/mixins" as *;
+
+.switch {
+  --travel: 26px;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+
+  // The hanging cord takes over where the links collapse.
+  @include tablet_landscape { display: none; }
+
+  &:hover .knob { box-shadow: 0 2px 8px var(--shadow-wide), 0 0 0 4px var(--glass-hi); }
+  &:active .knob { scale: 0.92; }
+}
+
+.track {
+  display: block;
+  width: 58px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--black) 9%, transparent);
+  box-shadow: inset 0 1px 4px var(--shadow-tight), inset 0 0 0 0.5px var(--shadow-tight);
+}
+
+.knob {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff, #eceef1);
+  box-shadow: 0 2px 6px var(--shadow-wide);
+  color: #b26a00;
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1),
+    scale 0.2s,
+    background-color 0.4s,
+    box-shadow 0.3s,
+    color 0.4s;
+}
+
+:global(html.dark) {
+  .knob {
+    transform: translateX(var(--travel));
+    background: linear-gradient(160deg, #4a4f57, #2c3036);
+    color: #f1f3f5;
+  }
+}

@@ -1,0 +1,195 @@
+@use "../../styles/mixins" as *;
+
+.wrap {
+  position: fixed;
+  z-index: 50;
+  top: 0.9rem;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(1120px, calc(100% - 2rem));
+}
+
+.bar {
+  @include glass(20px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 60px;
+  padding: 0 0.6rem 0 1rem;
+  border-radius: 999px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle 130px at var(--mx, 50%) var(--my, 0%),
+      var(--glass-sheen),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+
+  &:hover::before { opacity: 1; }
+}
+
+// The gallery's blue wall turns neon through the usual glass, so it gets a heavier tint there.
+.bar { transition: background-color 0.5s; }
+
+.inGallery {
+  background-color: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+:global(html.dark) .inGallery { background-color: rgba(3, 10, 52, 0.6); }
+
+.logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  transition: transform 0.4s var(--ease-out);
+
+  &:hover { transform: rotate(-6deg) scale(1.06); }
+}
+
+.links {
+  position: relative;
+  display: flex;
+  list-style: none;
+  padding: 0;
+
+  @include tablet_landscape { display: none; }
+
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 clamp(0.6rem, 1.3vw, 1.1rem);
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 400;
+    transition: color 0.3s;
+
+    &:hover { color: var(--red-text); }
+  }
+
+  .active { color: var(--red-text); }
+}
+
+.label { position: relative; }
+
+.pill {
+  @include glass(0);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.signature {
+  display: none;
+  position: relative;
+  font-family: var(--font-signature), cursive;
+  font-size: 1.9rem;
+  line-height: 1;
+  white-space: nowrap;
+
+  @include tablet_landscape { display: block; }
+}
+
+.actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out);
+
+  &:hover { transform: scale(1.12); }
+  &:active { transform: scale(0.94); }
+}
+
+.menuButton {
+  display: none;
+  @include tablet_landscape { display: grid; }
+}
+
+.burger,
+.burger::before {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.burger {
+  position: relative;
+  transform: translateY(-3px);
+
+  &::before {
+    content: "";
+    position: absolute;
+    transform: translateY(7px);
+  }
+}
+
+.menuOpen .burger {
+  transform: rotate(45deg);
+  &::before { transform: rotate(-90deg); }
+}
+
+.progress {
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan), var(--red), var(--orange));
+  transform-origin: left;
+}
+
+.panel {
+  @include glass(24px);
+  // Links sit directly over page text here, so this surface is more opaque than the bar.
+  background-color: color-mix(in srgb, var(--bg) 62%, transparent);
+  display: none;
+  list-style: none;
+  margin-top: 0.6rem;
+  padding: 0.6rem;
+  border-radius: 26px;
+  transform-origin: top right;
+
+  @include tablet_landscape { display: block; }
+
+  a {
+    display: block;
+    padding: 0.7rem 1rem;
+    border-radius: 18px;
+    font-size: 1.1rem;
+
+    &:active { background: var(--glass-hi); }
+  }
+}

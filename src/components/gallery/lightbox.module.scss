@@ -1,0 +1,75 @@
+@use "../../styles/mixins" as *;
+
+:global(html):has(.lightbox[open]) { overflow: hidden; }
+
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(4, 7, 24, 0.88);
+  color: #fff;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+
+  &[open] { display: grid; place-items: center; animation: dim 0.3s; }
+  &::backdrop { background: none; }
+}
+
+.work {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin: 0;
+
+  img {
+    width: auto;
+    height: auto;
+    max-width: min(86vw, 1100px);
+    max-height: calc(100dvh - 8.5rem);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    @include phone { max-width: 92vw; max-height: calc(100dvh - 13rem); }
+  }
+
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    font-family: var(--font-playfair), serif;
+    font-size: 1.25rem;
+    line-height: 1.3;
+
+    span { color: rgba(255, 255, 255, 0.72); font-family: var(--font-roboto-mono), monospace; font-size: 0.85rem; white-space: nowrap; }
+  }
+}
+
+.control {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background 0.25s;
+
+  &:hover { background: rgba(255, 255, 255, 0.26); }
+}
+
+.previous, .next {
+  top: calc(50% - 24px);
+  @include phone { top: auto; bottom: 1.4rem; }
+}
+
+.previous { left: 1.4rem; @include phone { left: calc(50% - 60px); } }
+.next { right: 1.4rem; @include phone { right: calc(50% - 60px); } }
+.close { top: 1.2rem; right: 1.4rem; @include phone { right: 1rem; top: 1rem; } }
+
+@keyframes dim { from { opacity: 0; } }

@@ -1,0 +1,197 @@
+@use "../../styles/mixins" as *;
+
+.wall {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.board {
+  position: relative;
+  // Sized by whichever side is short, so the prints overlap the same way in any frame.
+  width: min(100cqw, 65cqh);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.spot {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--w);
+  rotate: var(--tilt);
+  container-type: inline-size;
+  transition:
+    top 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    left 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    width 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    rotate 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    translate 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    filter 0.35s,
+    // Drops behind the others only once it is back in place.
+    z-index 0s 0.4s;
+
+  &:nth-child(1) { --magnet: #ff1a8c; }
+  &:nth-child(2) { --magnet: #1452ff; }
+  &:nth-child(3) { --magnet: #ff7a0d; }
+  &:nth-child(4) { --magnet: #00c8dc; }
+  &:nth-child(5) { --magnet: #8a3dff; }
+
+  // For wide, tall, wide, tall, wide.
+  [data-layout="5"] > & {
+    &:nth-child(1) { --x: 4%; --y: 3%; --w: 52%; --tilt: -5deg; }
+    &:nth-child(2) { --x: 57%; --y: 8%; --w: 39%; --tilt: 4deg; }
+    &:nth-child(3) { --x: 6%; --y: 35%; --w: 51%; --tilt: 3deg; }
+    &:nth-child(4) { --x: 56%; --y: 51%; --w: 40%; --tilt: -4deg; }
+    &:nth-child(5) { --x: 4%; --y: 67%; --w: 52%; --tilt: -3deg; }
+  }
+
+  // For two browser windows, with room for a headline below.
+  [data-layout="2"] > & {
+    &:nth-child(1) { --x: 2%; --y: 7%; --w: 78%; --tilt: -3deg; }
+    &:nth-child(2) { --x: 20%; --y: 41%; --w: 78%; --tilt: 3deg; }
+  }
+
+  [data-layout="1"] > & { --x: 3%; --y: 3%; --w: 94%; --tilt: 4deg; }
+
+  [data-layout="mini"] > & { --x: 0%; --y: 0%; --w: 100%; --tilt: 6deg; }
+
+  // For one tall print, then three wide, down a narrow column.
+  [data-layout="column"] > & {
+    &:nth-child(1) { --x: 2%; --y: 0.5%; --w: 53%; --tilt: -5deg; }
+    &:nth-child(2) { --x: 22%; --y: 28%; --w: 75%; --tilt: 3deg; }
+    &:nth-child(3) { --x: 1%; --y: 52%; --w: 77%; --tilt: -3deg; }
+    &:nth-child(4) { --x: 21%; --y: 76.5%; --w: 75%; --tilt: 3deg; }
+  }
+
+  // For one wide, then three tall.
+  [data-layout="4"] > & {
+    &:nth-child(1) { --x: 3%; --y: 4%; --w: 57%; --tilt: -4deg; }
+    &:nth-child(2) { --x: 60%; --y: 10%; --w: 37%; --tilt: 5deg; }
+    &:nth-child(3) { --x: 5%; --y: 44%; --w: 46%; --tilt: 3deg; }
+    &:nth-child(4) { --x: 51%; --y: 52%; --w: 45%; --tilt: -4deg; }
+  }
+
+  @media (hover: hover) {
+    &:hover:not(.open) { rotate: 0deg; translate: 0 -4px; z-index: 1; transition-delay: 0s; }
+  }
+}
+
+.picked .spot:not(.open) { filter: brightness(0.5); }
+
+.open {
+  z-index: 2;
+  top: 50%;
+  left: 5%;
+  width: 90%;
+  rotate: 0deg;
+  translate: 0 -50%;
+  transition-delay: 0s;
+}
+
+// The column is taller than most windows, so a print grows where it is instead of moving to the middle.
+[data-layout="column"] > .open {
+  top: calc(var(--y) - 2%);
+  left: 0;
+  width: 100%;
+  translate: 0 0;
+}
+
+// A print on its own already fills its frame, so it grows past it.
+[data-layout="1"] > .open {
+  left: -25%;
+  width: 150%;
+
+  @include tablet_landscape { left: 0; }
+}
+
+// Far too small to look at, so it opens leftwards over the text around it.
+.board[data-layout="mini"] {
+  width: 100%;
+
+  > .open { top: 0; left: calc(100% - 15rem); width: 15rem; translate: 0 0; }
+  > .spot:not(.open) .caption { color: transparent; }
+  .magnet { top: -5px; left: calc(50% - 5px); width: 10px; height: 10px; }
+}
+
+.window.open { left: 1%; width: 98%; }
+
+.print {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 4.5cqw 4.5cqw 0;
+  border: 0;
+  border-radius: 2.2cqw;
+  // Paper stays paper in dark mode.
+  background: linear-gradient(170deg, #fff, #f1efea);
+  box-shadow: 0 1px 2px rgba(6, 8, 30, 0.35), 0 10px 22px -6px rgba(6, 8, 30, 0.55);
+  color: #23252b;
+  cursor: zoom-in;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.8cqw;
+  }
+
+  .tall & img { aspect-ratio: 3 / 4; }
+  .open & { cursor: zoom-out; }
+
+  .window & {
+    overflow: hidden;
+    padding: 0;
+    border-radius: 3.2cqw;
+    background: #1b1d21;
+
+    img { aspect-ratio: 1.45; border-radius: 0; }
+  }
+}
+
+.bar {
+  display: grid;
+  place-items: center;
+  height: 8.5cqw;
+  // The three window buttons.
+  background:
+    radial-gradient(circle at 5cqw 50%, #ff5f57 1.15cqw, transparent 1.25cqw),
+    radial-gradient(circle at 8.8cqw 50%, #febc2e 1.15cqw, transparent 1.25cqw),
+    radial-gradient(circle at 12.6cqw 50%, #28c840 1.15cqw, transparent 1.25cqw);
+
+  span {
+    width: 58%;
+    padding: 0.9cqw 0;
+    border-radius: 99px;
+    background: #3a3e45;
+    color: #fff;
+    font-size: 3.4cqw;
+    line-height: 1.2;
+  }
+}
+
+.caption {
+  display: block;
+  padding: 2.4cqw 0 3cqw;
+  font-family: var(--font-marker), cursive;
+  font-size: 8.6cqw;
+  line-height: 1.1;
+  white-space: nowrap;
+
+  .tall & { font-size: 11.5cqw; }
+  .open & { font-size: 8cqw; }
+}
+
+.magnet {
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.85), transparent 38%), var(--magnet);
+  box-shadow: 0 3px 5px rgba(6, 8, 30, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+}

@@ -1,0 +1,12 @@
+.stamp {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+
+  text {
+    font-family: var(--font-roboto-mono), monospace;
+    font-weight: 700;
+    text-anchor: middle;
+    text-transform: uppercase;
+  }
+}
