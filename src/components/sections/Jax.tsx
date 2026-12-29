@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { CAT } from "@/data/resume";
-import { Reveal } from "@/components/ui/Reveal";
 import { PhotoWall } from "./PhotoWall";
 import styles from "./jax.module.scss";
 
@@ -32,11 +31,11 @@ export function Jax() {
 
   return (
     <div className={styles.jax}>
-      <Reveal from="up">
-        <h3>{CAT.name} might, though.</h3>
-        <p>My cat and head of security{age && `, ${age}`}.</p>
-      </Reveal>
-      <div className={styles.prints}><PhotoWall photos={CAT.photos} layout="row" /></div>
+      <div>
+        <h3>{CAT.name} is friendlier.</h3>
+        <p>My cat and head of morale{age && `, ${age}`}.</p>
+      </div>
+      <div className={styles.prints}><PhotoWall photos={CAT.photos} layout="cluster" /></div>
     </div>
   );
 }

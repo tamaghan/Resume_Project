@@ -57,7 +57,7 @@ function HighlightBox({ item, photo, delay }: { item: Highlight; photo?: Photo; 
             {item.date && (
               <p className={styles.date}>
                 {item.detail && <span className={styles.detail}>{item.detail} · </span>}
-                {item.date}
+                <span className={styles.when}>{item.date}</span>
               </p>
             )}
           </div>

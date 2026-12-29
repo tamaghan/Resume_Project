@@ -232,7 +232,9 @@
 
 .quip { margin: 0.1rem 0 0.15rem; font-size: 0.82rem; line-height: 1.4; }
 
-.copy .date { font-size: 0.78rem; }
+.copy .date { font-size: 0.78rem; white-space: normal; }
+
+.when { white-space: nowrap; }
 
 @keyframes wiggle {
   20% { transform: rotate(-16deg) scale(1.18); }

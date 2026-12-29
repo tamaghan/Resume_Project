@@ -54,7 +54,7 @@ export function DesignScene() {
     <div ref={ref} className={`${styles.scene} ${styles.canvas}`} data-live={live} aria-hidden>
       <span className={styles.guide} />
       <span className={styles.button}>
-        Click me
+        Primary
         <span className={styles.selection}>
           <span className={styles.note}><span>2px off</span><span>Perfect</span></span>
         </span>

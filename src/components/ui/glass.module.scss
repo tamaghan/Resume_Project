@@ -70,6 +70,21 @@
   &:hover { color: #fff; }
 }
 
+// The reverse of light mode: a pale button on the dark page.
+:global(html.dark) .solid {
+  --glass-hi: rgba(255, 255, 255, 0.96);
+  --glass-lo: rgba(222, 226, 230, 0.93);
+  --glass-mid: rgba(240, 242, 244, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-specular: #fff;
+  --glass-specular-soft: rgba(255, 255, 255, 0.6);
+  --glass-inner-shade: rgba(33, 37, 41, 0.18);
+  --glass-sheen: rgba(255, 255, 255, 0.8);
+  color: #212529;
+
+  &:hover { color: #000; }
+}
+
 .linkRow {
   display: flex;
   flex-wrap: wrap;

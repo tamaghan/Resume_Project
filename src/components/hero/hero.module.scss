@@ -22,6 +22,8 @@
 }
 
 .stage {
+  // One unit of the 3D scene at rest, as MacBookModel.tsx frames it.
+  --unit: min(100vh / 1.62, 100vw / 1.68);
   position: absolute;
   inset: 0 0 auto;
   height: 100vh;
@@ -166,15 +168,18 @@
   from { transform: translateY(24px); opacity: 0; }
 }
 
+// Fades in on the same clock that hides .still, or a busy phone hides the one before the other shows.
 .canvas {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity 0.1s;
 }
 
-// Placed the way MacBookModel.tsx frames the scene: --unit is one unit of it, and the picture shows
-// 1.68 by 0.72 of them, starting 0.1 above the middle.
+.drawn { opacity: 1; }
+
+// Shows 1.68 by 0.72 units of the scene, starting 0.1 above the middle.
 .still {
-  --unit: min(100vh / 1.62, 100vw / 1.68);
   position: absolute;
   top: calc(50% - var(--unit) * 0.1);
   left: calc(50% - var(--unit) * 0.84);
@@ -184,5 +189,23 @@
   img { display: block; width: calc(var(--unit) * 1.68); height: calc(var(--unit) * 0.72); }
 }
 
+// Its tail ends at the top right corner of the lid.
+.nudge {
+  position: absolute;
+  right: calc(50% - var(--unit) * 0.76);
+  bottom: calc(50% - var(--unit) * 0.15 + 8px);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+  @include phone {
+    right: calc(50% - var(--unit) * 0.72);
+    bottom: calc(38% - var(--unit) * 0.13 + 8px);
+  }
+}
+
+.sent { opacity: 1; }
+
 // Only once the canvas has fully faded in over it.
-.replaced { visibility: hidden; transition: visibility 0s 0.3s; }
+.replaced { visibility: hidden; transition: visibility 0s 0.12s; }

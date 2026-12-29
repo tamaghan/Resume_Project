@@ -6,7 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
-import { DOCK_AT } from "./constants";
+import { DOCK_AT, COVER_SECONDS, OPENING_SECONDS } from "./constants";
 import { layoutScreen, PANEL, projectScreen } from "./screenProjection";
 import { SCREENSAVER_GLSL, TINT_COUNT, TINT_GLSL, writeTints } from "./screensaver";
 
@@ -32,10 +32,6 @@ const ZOOM_END = 0.92;
 
 const SCREENSAVER_SPEED = 0.8;
 
-// On load the lid rests shut while the laptop fades in, then eases open to LID_AJAR. In seconds.
-const INTRO_DELAY = 0.35;
-const INTRO_DURATION = 2.2;
-
 // The still pictures in hero.module.scss (.still) are drawn with this framing and the lid shut: if either
 // changes, so must they.
 // Framing is given as the height (and, on narrow screens, width) of scene the camera must show.
@@ -50,6 +46,8 @@ const PHONE_DROP = 0.12;
 const lerp = THREE.MathUtils.lerp;
 const phase = (p: number, s: number, e: number) => THREE.MathUtils.clamp((p - s) / (e - s), 0, 1);
 const smooth = (t: number) => t * t * (3 - 2 * t);
+// Moves from its very first frame, so nothing seems to wait.
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // Materials are matched by name: GLTFLoader rewrites node names but leaves these alone.
@@ -140,6 +138,8 @@ interface Props {
   veiledClass: string;
   // Off for reduced motion: the lid still opens, but the camera stays put.
   zoom: boolean;
+  // The lid stays shut until then, unless the page is scrolled.
+  mayOpen: boolean;
   onLidMoving: (moving: boolean) => void;
   onReady: () => void;
   onDocked: (docked: boolean) => void;
@@ -152,7 +152,7 @@ const target = new THREE.Vector3();
 const direction = new THREE.Vector3();
 const normal = new THREE.Vector3();
 
-export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onLidMoving, onReady, onDocked }: Props) {
+export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, mayOpen, onLidMoving, onReady, onDocked }: Props) {
   const { scene } = useGLTF(MODEL_URL);
   const reduceMotion = useReducedMotion();
 
@@ -216,6 +216,7 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onLidMov
     const delta = Math.min(elapsed, 0.1);
     smoothed.current = THREE.MathUtils.damp(smoothed.current, scrollRef.current, 9, delta);
     introTime.current += delta;
+    if (!mayOpen) introTime.current = Math.min(introTime.current, COVER_SECONDS);
     const p = smoothed.current;
     const opened = ease(phase(p, 0, OPEN_END));
 
@@ -223,13 +224,13 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, onLidMov
     const intro = reduceMotion
       ? 1
       : Math.max(
-          ease(phase(introTime.current, INTRO_DELAY, INTRO_DELAY + INTRO_DURATION)),
+          easeOut(phase(introTime.current, COVER_SECONDS, COVER_SECONDS + OPENING_SECONDS)),
           smooth(phase(p, 0, 0.12)),
         );
     const angle = lerp(LID_SHUT, lerp(LID_AJAR, LID_OPEN, opened), intro);
     const moving = Math.abs(angle - lid.current.angle) > 1e-4;
     // The first frames of the intro hold still, so nothing counts as settled before it is over.
-    if (moving !== lid.current.moving && (moving || introTime.current > INTRO_DELAY + INTRO_DURATION)) {
+    if (moving !== lid.current.moving && (moving || introTime.current > COVER_SECONDS + OPENING_SECONDS)) {
       lid.current.moving = moving;
       onLidMoving(moving);
     }

@@ -85,7 +85,7 @@ export default function RootLayout({
         {/* The only font on the first screen. */}
         <link rel="preload" href="/fonts/Bigilla-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Otherwise only asked for once the 3D code has loaded and run. */}
-        <link rel="preload" href="/models/macbook/macbook.glb" as="fetch" crossOrigin="anonymous" fetchPriority="low" />
+        <link rel="preload" href="/models/macbook/macbook.glb" as="fetch" crossOrigin="anonymous" />
         {/* Production only, so local previews never count as visits */}
         {process.env.NODE_ENV === "production" && (
           <>

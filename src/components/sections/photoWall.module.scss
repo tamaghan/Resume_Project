@@ -67,10 +67,20 @@
   }
 
   // For three tall, side by side.
-  [data-layout="row"] > & {
+  [data-layout="row"] > &,
+  [data-layout="cluster"] > & {
     &:nth-child(1) { --x: 1%; --y: 7%; --w: 34%; --tilt: -5deg; }
     &:nth-child(2) { --x: 33%; --y: 2%; --w: 34%; --tilt: 3deg; }
     &:nth-child(3) { --x: 65%; --y: 8%; --w: 34%; --tilt: -3deg; }
+  }
+
+  // The same three where the page is wide enough: a large one, with the others down its right side. Each caption stays clear.
+  @media (min-width: 951px) {
+    [data-layout="cluster"] > & {
+      &:nth-child(1) { --x: 0.5%; --y: 1.5%; --w: 75%; --tilt: -2deg; }
+      &:nth-child(2) { --x: 57.5%; --y: 53%; --w: 42%; --tilt: 3deg; }
+      &:nth-child(3) { --x: 69.5%; --y: 8%; --w: 30.5%; --tilt: 4deg; }
+    }
   }
 
   // For one wide, then three tall.
@@ -115,9 +125,15 @@
 }
 
 // Wide and low, so a print grows past it above and below.
-.board[data-layout="row"] {
+.board[data-layout="row"],
+.board[data-layout="cluster"] {
   width: 100%;
   > .open { left: calc(50% - min(80%, 18rem) / 2); width: min(80%, 18rem); }
+}
+
+// The first is nearly as large as the frame, so any of them opens to fill it.
+.board[data-layout="cluster"] > .open {
+  @media (min-width: 951px) { top: 0; left: 3%; width: 94%; translate: 0 0; }
 }
 
 // Far too small to look at, so it opens leftwards over the text around it.

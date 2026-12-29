@@ -12,19 +12,23 @@ import {
 import dynamic from "next/dynamic";
 import { About } from "@/components/sections/About";
 import { Backdrop } from "@/components/ui/Backdrop";
-import { isHandheld, whenIdle } from "@/components/ui/device";
+import { isHandheld } from "@/components/ui/device";
 import { placeOnPage } from "@/components/ui/pageLayout";
 import type { ScramblePhase } from "@/components/ui/ScrambleText";
 import { DOCK_AT } from "./constants";
+import { ScrollNudge } from "./ScrollNudge";
 import styles from "./hero.module.scss";
 
-const MacBookCanvas = dynamic(() => import("./MacBookCanvas"), { ssr: false });
+const loadCanvas = () => import("./MacBookCanvas");
+const MacBookCanvas = dynamic(loadCanvas, { ssr: false });
 
 const NAME = ["TAMAGHAN", "MAURYA"];
-const NAME_LANDS_MS = 600;
 const LETTER_COUNT = NAME.join("").length;
 // How far into the runway the title leaves on handhelds.
 const TITLE_LEAVES_AT = 0.06;
+
+// The drop eases out so long that by half its time a letter is all but still.
+const LOOKS_LANDED_AT = 0.5;
 
 const inOrder = (order: number) => ({ "--order": order }) as CSSProperties;
 
@@ -54,6 +58,7 @@ export function HeroSection() {
   const screenRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<number>(0);
   const [docked, setDocked] = useState(false);
+  const [nameLanded, setNameLanded] = useState(false);
   const [canvasWanted, setCanvasWanted] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [canvasFailed, setCanvasFailed] = useState(false);
@@ -61,17 +66,23 @@ export function HeroSection() {
   const reduceMotion = useReducedMotion() ?? false;
   const zooming = canvasReady && !canvasFailed && !reduceMotion;
 
-  // The 3D code is by far the heaviest on the page, so the name gets to appear first. Handhelds also
-  // wait for it to land, because they are too slow to do both at once.
+  // Loads while the name is still landing, which it does in CSS and so without stuttering.
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const cancel = whenIdle(() => {
-      timer = setTimeout(() => setCanvasWanted(true), isHandheld() ? NAME_LANDS_MS : 0);
-    });
-    return () => {
-      cancel();
-      clearTimeout(timer);
-    };
+    let left = false;
+    loadCanvas().then(
+      () => { if (!left) setCanvasWanted(true); },
+      () => { if (!left) setCanvasFailed(true); },
+    );
+    return () => { left = true; };
+  }, []);
+
+  useEffect(() => {
+    const drop = titleRef.current?.querySelector("h1")?.getAnimations({ subtree: true }).at(-1);
+    const { delay = 0, duration = 0 } = drop?.effect?.getComputedTiming() ?? {};
+    const landsAt = delay + Number(duration) * LOOKS_LANDED_AT;
+    // It may well have landed already by the time this runs.
+    const timer = setTimeout(() => setNameLanded(true), Math.max(landsAt - Number(drop?.currentTime ?? landsAt), 0));
+    return () => clearTimeout(timer);
   }, []);
 
   const { scrollY } = useScroll();
@@ -158,12 +169,7 @@ export function HeroSection() {
             <img src="/images/laptop/wide.webp" alt="" fetchPriority="high" />
           </picture>
 
-          <motion.div
-            className={styles.canvas}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: canvasReady ? 1 : 0 }}
-            transition={{ duration: 0.25 }}
-          >
+          <div className={`${styles.canvas} ${canvasReady ? styles.drawn : ""}`}>
             {canvasWanted && (
               <MacBookCanvas
                 scrollRef={scrollRef}
@@ -171,12 +177,15 @@ export function HeroSection() {
                 veiledClass={styles.veiled}
                 zoom={!reduceMotion}
                 active={!docked}
+                mayOpen={nameLanded}
                 onReady={() => setCanvasReady(true)}
                 onDocked={setDocked}
                 onError={() => setCanvasFailed(true)}
               />
             )}
-          </motion.div>
+          </div>
+
+          <ScrollNudge landed={nameLanded && (canvasReady || canvasFailed)} />
         </div>
 
         <div ref={screenRef} className={styles.screen}>

@@ -28,7 +28,7 @@ class CanvasErrorBoundary extends Component<{ children: ReactNode; onError: () =
 }
 
 // Long enough for the laptop to load in and open its lid, and for the camera to settle after a scroll.
-const INTRO_MS = 4000;
+const INTRO_MS = 5000;
 const SETTLE_MS = 900;
 
 // Draws at full speed while something moves, and slower while only the screensaver does.

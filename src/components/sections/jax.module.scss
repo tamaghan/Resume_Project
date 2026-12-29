@@ -1,31 +1,35 @@
 @use "../../styles/mixins" as *;
 
+// The other half of "Say hi": same heading, same line of text, with the photos clustered below.
 .jax {
-  display: grid;
-  grid-template-columns: 15.5rem minmax(0, 25rem);
-  gap: 1.5rem;
-  // Keeps the photos off the map's label.
-  margin-top: -4.5rem;
-
-  // Text above the photos.
-  @media (max-width: 1239px) { display: block; margin-top: 0; }
+  position: relative;
   @include tablet_landscape { margin-top: 2.6rem; }
 
   h3 {
     margin: 0;
     font-family: var(--font-playfair), serif;
-    font-size: 1.65rem;
+    font-size: clamp(2rem, 3.2vw, 2.7rem);
     font-weight: 700;
     line-height: 1.2;
+    @include tablet_landscape { font-size: 1.65rem; }
   }
 
-  p { margin: 0.4rem 0 0; color: var(--text-muted); font-size: 1.05rem; line-height: 1.5; }
+  p { margin: 0.5rem 0 0; color: var(--text-muted); font-size: 1.05rem; }
 }
 
-// Just tall enough for a row of three prints and their tilt.
+// Out of the flow, so it runs down beside the map and the saying without pushing them.
 .prints {
-  position: relative;
-  aspect-ratio: 1.78;
+  position: absolute;
+  width: min(100%, 25.1rem);
+  margin-top: 1.8rem;
+  aspect-ratio: 402 / 525;
 
-  @media (max-width: 1239px) { max-width: 28rem; margin-top: 1.6rem; }
+  // A row of three and their tilt.
+  @include tablet_landscape {
+    position: relative;
+    width: auto;
+    max-width: 28rem;
+    margin-top: 1.7rem;
+    aspect-ratio: 1.78;
+  }
 }

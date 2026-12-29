@@ -1,7 +1,7 @@
 @use "../../styles/mixins" as *;
 
 .contact {
-  --map-height: 46rem;
+  --map-height: 48.5rem;
   position: relative;
   overflow: clip;
 
@@ -14,8 +14,8 @@
 // The box keeps the drawing's own proportions, so the pin can be placed in percentages.
 .map {
   position: absolute;
-  // On narrow laptops it slides off the edge so the cards never cover the pin.
-  right: min(0px, 100% - 74.2rem);
+  // Stands Manhattan under the buttons, with the pin a little in from the text's left edge.
+  left: calc(max(var(--gutter), 50% - 590px) + 6.7rem - var(--map-height) * 1.268);
   bottom: 0;
   height: var(--map-height);
   aspect-ratio: 1379 / 673;
@@ -27,13 +27,14 @@
     filter: grayscale(1) brightness(1.08);
     // The land lets the lava through and the water only tints it.
     mix-blend-mode: multiply;
-    mask-image: linear-gradient(90deg, transparent 22%, #000 56%), linear-gradient(transparent, #000 24%);
+    mask-image: linear-gradient(90deg, transparent 44%, #000 56%, #000 70%, transparent 95%), linear-gradient(transparent 16%, #000 40%);
     mask-composite: intersect;
   }
 
   // Centred on the pin instead of the right edge, clear of the saying below it.
   @include tablet_landscape {
     right: calc(50% - var(--map-height) * 0.78);
+    left: auto;
     img { mask-image: linear-gradient(90deg, transparent 22%, #000 56%), linear-gradient(transparent, #000 30%, #000 72%, transparent); }
   }
 
@@ -106,11 +107,20 @@
 // The way to reach me, with the cat beside it, above the map.
 .top {
   display: grid;
-  grid-template-columns: minmax(0, 28rem) minmax(0, 42rem);
+  grid-template-columns: repeat(2, minmax(0, 28rem));
   justify-content: space-between;
   gap: 2rem;
 
   @include tablet_landscape { display: block; }
+}
+
+.side {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 0.7s, transform 0.9s var(--ease-out);
+
+  &.fromRight { transform: translateX(60px); }
+  &.seen { opacity: 1; transform: none; }
 }
 
 .reach {
@@ -125,7 +135,7 @@
 .hello {
   margin: 0;
   font-family: var(--font-playfair), serif;
-  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-size: clamp(2rem, 3.2vw, 2.7rem);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -137,6 +147,8 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.8rem 0.9rem;
+  // Keeps the address on one line.
+  @media (min-width: 951px) and (max-width: 1023px) { gap: 0; padding-inline: 0.6rem 0.3rem; }
 }
 
 .link {
@@ -167,7 +179,14 @@
 
 .text { min-width: 0; }
 .label { display: block; color: var(--text-muted); font-size: 0.86rem; line-height: 1.3; }
-.value { display: block; overflow-wrap: anywhere; font-weight: 600; line-height: 1.4; transition: color 0.3s; }
+.value {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: color 0.3s;
+  @media (min-width: 951px) and (max-width: 1023px) { font-size: 0.88rem; }
+}
 
 .copy {
   display: inline-flex;
@@ -196,14 +215,17 @@
     font-size: 1.05rem;
     span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
+  @media (min-width: 951px) and (max-width: 1239px) {
+    position: relative;
+    span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
 }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.6rem; }
 
 .footer {
-  margin-top: 7rem;
-  // The cat's text and photos stack here, so the pin needs to be lower to stay clear of them.
-  @media (max-width: 1239px) { margin-top: 14.5rem; }
+  // Room for Manhattan below the buttons.
+  margin-top: 21rem;
   // Leaves a window onto the pin between the photos, which cover the top of the map, and the saying.
   @include tablet_landscape { margin-top: 20rem; }
   @include phone { margin-top: 13rem; }

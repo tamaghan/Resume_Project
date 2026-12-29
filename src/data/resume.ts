@@ -106,9 +106,9 @@ export const CAT: { name: string; born: { year: number; month: number; day: numb
   name: "Jax",
   born: { year: 2021, month: 6, day: 16 },
   photos: [
-    { src: "/images/jax/kitten.webp", width: 525, alt: "Jax as a tiny gray tabby kitten, sitting on a carpet with his tail around his paws", caption: "then", shape: "tall" },
-    { src: "/images/jax/embroidery.webp", width: 768, alt: "Jax sniffing an embroidery hoop with his face and name stitched on it", caption: "official merch", shape: "tall" },
     { src: "/images/jax/now.webp", width: 768, alt: "Jax, now grown up, lounging in his bed by a window at night", caption: "now", shape: "tall" },
+    { src: "/images/jax/embroidery.webp", width: 768, alt: "Jax sniffing an embroidery hoop with his face and name stitched on it", caption: "official merch", shape: "tall" },
+    { src: "/images/jax/kitten.webp", width: 525, alt: "Jax as a tiny gray tabby kitten, sitting on a carpet with his tail around his paws", caption: "then", shape: "tall" },
   ],
 };
 
@@ -158,6 +158,7 @@ export const SCHOOLS: School[] = [
       {
         emoji: "🪔",
         label: "ISA",
+        detail: "International Fiesta 2018 Winner",
         quip: "Indian Student Association. Here for the culture. And the samosas.",
         date: "Jan 2018",
       },

@@ -10,7 +10,7 @@ const PLACED = { opacity: 1, scale: 1, y: 0 };
 
 interface PhotoWallProps {
   photos: Photo[];
-  layout?: "column" | "mini" | "row";
+  layout?: "column" | "mini" | "row" | "cluster";
   // For prints stuck to something that appears by itself: they wait for this, then for the delay.
   // Without it, each one lands as it scrolls into view.
   ready?: boolean;

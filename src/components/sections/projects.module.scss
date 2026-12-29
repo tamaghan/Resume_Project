@@ -12,7 +12,11 @@
   // Holds the finished stack for a moment before it scrolls away.
   &::after { content: ""; display: block; height: 3rem; }
 
-  @include tablet_landscape { &::after { display: none; } }
+  @include tablet_landscape {
+    --fold: min(calc(100svh - 131px), var(--tallest, 200vh));
+    isolation: isolate;
+    &::after { height: 2.2rem; }
+  }
 }
 
 .slot {
@@ -31,7 +35,8 @@
   margin-bottom: 5rem;
 
   // Keep in step with DECK_QUERY in Projects.tsx.
-  @include tablet_landscape { position: static; margin-bottom: 4.4rem; scroll-margin-top: 130px; }
+  // Without a box, so that the tabs stick within the whole list instead of leaving with their own panel.
+  @include tablet_landscape { display: contents; }
 }
 
 :global(html.dark) .slot {
@@ -79,11 +84,49 @@
     .stage { order: 1; }
   }
 
-  @include tablet_landscape { min-height: 0; }
-
-  @include tablet_potrait {
-    &, .slot:nth-child(even) & { display: flow-root; border-radius: 20px; }
+  // One height for all, no taller than the screen, and at rest under its tab. The pages move inside.
+  @include tablet_landscape {
+    position: sticky;
+    top: 115px;
+    display: block;
+    height: var(--fold);
+    min-height: 0;
+    margin-top: calc(-1 * var(--fold));
+    overflow: clip;
+    // Without the blur the folder underneath would be readable through this one.
+    &::after { background-color: var(--folder); }
   }
+
+  @include tablet_potrait { border-radius: 20px; }
+}
+
+.pages {
+  display: contents;
+
+  @include tablet_landscape {
+    display: grid;
+    grid-template-columns: inherit;
+    min-height: 100%;
+
+    @supports (animation-timeline: scroll()) {
+      animation: turn linear both;
+      animation-timeline: scroll(root block);
+      animation-range: var(--start, 0px) calc(var(--start, 0px) + max(var(--over, 0px), 1px));
+    }
+  }
+
+  @include tablet_potrait { display: flow-root; }
+}
+
+@keyframes turn { to { transform: translateY(calc(-1 * var(--over, 0px))); } }
+
+// The scrolling that a panel's pages need, and the gap to the next one. Not a margin on the panel, which
+// would have to fit inside the list too and so let the panel go too early.
+.travel {
+  display: none;
+
+  @include tablet_landscape { display: block; height: calc(var(--over, 0px) + 2.2rem); }
+  .slot:last-child & { @include tablet_landscape { height: var(--over, 0px); } }
 }
 
 .tab {
@@ -122,8 +165,33 @@
   }
 
   &:hover::before { filter: brightness(1.18); }
+}
 
-  @include tablet_potrait { left: 6%; width: auto; min-width: 9rem; padding-inline: 1.4rem; font-size: 0.9rem; }
+.loose { display: none; }
+
+// Collect under the menu as their panels arrive, each a little further along and over the one before.
+@include tablet_landscape {
+  .fixed { display: none; }
+
+  .loose {
+    --wide: 9.2rem;
+    // Leaves the end of the row to the hanging light switch.
+    --along: calc((100% - 4.4rem - var(--wide)) / var(--last));
+    display: block;
+    position: sticky;
+    z-index: 2;
+    top: 79px;
+    left: auto;
+    bottom: auto;
+    // Leaves together with the panels, which take this back.
+    margin-bottom: var(--fold);
+    width: var(--wide);
+    margin-left: calc(0.6rem + var(--along) * var(--i));
+    font-size: 0.86rem;
+
+    // Too narrow for every name: only colour shows of a buried tab, with no cut-off letters.
+    @include phone { --wide: 10.6rem; margin-left: calc(0.6rem + min(1.4rem, var(--along)) * var(--i)); }
+  }
 }
 
 .covered {
@@ -282,6 +350,8 @@
   z-index: 1;
   border-radius: inherit;
   pointer-events: none;
+  // Blurring a whole screen on every frame is what heats a phone up.
+  @include tablet_landscape { display: none; }
 }
 
 .shade {
