@@ -24,8 +24,6 @@ import styles from "./projects.module.scss";
 // Keep in step with the breakpoint in projects.module.scss.
 const DECK_QUERY = "(min-width: 951px)";
 const FIRST_TOP = 124;
-// On handhelds: where every panel comes to rest, just under the row of tabs. Keep in step with projects.module.scss.
-const TABS_END = 115;
 const MANILA: Palette = ["#7a4a00", "#e39a12", "#ffd978"];
 
 interface FolderProps {
@@ -41,8 +39,7 @@ interface FolderProps {
 }
 
 function Folder({ name, palette, index, position, covered, className = "", onOpen, onFocus, children }: FolderProps) {
-  // Not on the slot, which has no box of its own on handhelds.
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLLIElement>(null);
   const inView = useInView(ref, { margin: "10% 0px" });
   const still = useReducedMotion();
   const depth = useTransform(position, (p) => (still ? 0 : Math.min(Math.max(p - index, 0), 4)));
@@ -55,23 +52,19 @@ function Folder({ name, palette, index, position, covered, className = "", onOpe
 
   return (
     <li
+      ref={ref}
       className={`${styles.slot} ${covered ? styles.covered : ""} ${className}`}
-      style={{ "--i": index, "--last": PROJECTS.length, "--from": from, "--to": to, "--glow": glow } as CSSProperties}
+      style={{ "--i": index, "--from": from, "--to": to, "--glow": glow } as CSSProperties}
       onFocus={onFocus}
     >
-      {/* Handhelds only, where the tabs overlap in a row of their own. */}
-      <button type="button" className={`${styles.tab} ${styles.loose}`} onClick={onOpen} aria-label={`Open the ${name} folder`}>
-        <span>{name}</span>
-      </button>
-      <motion.article ref={ref} className={styles.panel} style={{ scale }}>
-        <button type="button" className={`${styles.tab} ${styles.fixed}`} onClick={onOpen} aria-label={`Open the ${name} folder`}>
+      <motion.article className={styles.panel} style={{ scale }}>
+        <button type="button" className={styles.tab} onClick={onOpen} aria-label={`Open the ${name} folder`}>
           {name}
         </button>
-        <div className={styles.pages}>{children(inView && !covered)}</div>
+        {children(inView && !covered)}
         <motion.span className={styles.haze} style={{ backdropFilter: defocus, WebkitBackdropFilter: defocus }} aria-hidden />
         <motion.span className={styles.shade} style={{ opacity: shade }} aria-hidden />
       </motion.article>
-      <span className={styles.travel} aria-hidden />
     </li>
   );
 }
@@ -109,8 +102,6 @@ function ProjectPages({ project, seed, live }: { project: Project; seed: number;
 export function Projects() {
   const listRef = useRef<HTMLOListElement>(null);
   const deck = useRef({ top: 0, step: 0 });
-  // On handhelds, how far down the page each panel would be if none of them held still.
-  const tops = useRef<number[]>([]);
   // Which panel is on top, as a fraction: 2.5 is halfway through panel 3 covering panel 2.
   const position = useMotionValue(-1);
   const [active, setActive] = useState(-1);
@@ -118,18 +109,6 @@ export function Projects() {
 
   const place = (y: number) => {
     const { top, step } = deck.current;
-    if (tops.current.length) {
-      const screen = window.innerHeight;
-      const arrived = tops.current.map((at) => Math.min(Math.max((y - at + screen) / (screen - TABS_END), 0), 1));
-      position.set(arrived.reduce((sum, part) => sum + part, -1));
-      if (!CSS.supports("animation-timeline", "scroll()")) {
-        listRef.current?.querySelectorAll<HTMLElement>(`.${styles.pages}`).forEach((pages, i) => {
-          const over = parseFloat(pages.style.getPropertyValue("--over"));
-          pages.style.transform = `translateY(${-Math.min(Math.max(y - tops.current[i] + TABS_END, 0), over)}px)`;
-        });
-      }
-      return;
-    }
     position.set(step ? (y - top + FIRST_TOP) / step : -1);
   };
 
@@ -144,7 +123,6 @@ export function Projects() {
     // Panels must share one height, or a short one would not cover the tall one beneath it.
     const measure = () => {
       if (isDeck.matches) {
-        tops.current = [];
         const texts = [...list.querySelectorAll<HTMLElement>(`.${styles.text}`)];
         const height = Math.max(...texts.map((el) => {
           const last = el.lastElementChild as HTMLElement;
@@ -161,22 +139,6 @@ export function Projects() {
       } else {
         list.style.removeProperty("--h");
         deck.current.step = 0;
-        const all = [...list.querySelectorAll<HTMLElement>(`.${styles.pages}`)];
-        // Or the panels would keep the height they were last given.
-        list.style.setProperty("--tallest", "0px");
-        const heights = all.map((pages) => pages.offsetHeight);
-        list.style.setProperty("--tallest", `${Math.max(...heights)}px`);
-        let y = list.getBoundingClientRect().top + window.scrollY;
-        tops.current = [...list.children].map((slot, i) => {
-          const [tab, panel, travel] = slot.children as HTMLCollectionOf<HTMLElement>;
-          const over = Math.max(heights[i] - panel.offsetHeight, 0);
-          travel.style.setProperty("--over", `${over}px`);
-          const at = y + tab.offsetHeight;
-          all[i].style.setProperty("--over", `${over}px`);
-          all[i].style.setProperty("--start", `${at - TABS_END}px`);
-          y = at + panel.offsetHeight + travel.offsetHeight;
-          return at;
-        });
       }
       place(window.scrollY);
     };
@@ -188,8 +150,6 @@ export function Projects() {
       frame = requestAnimationFrame(measure);
     });
     observer.observe(document.body);
-    // "Read more" makes these taller without changing the page, as their panels keep their height.
-    list.querySelectorAll(`.${styles.pages}`).forEach((pages) => observer.observe(pages));
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -199,21 +159,15 @@ export function Projects() {
 
   const open = (index: number) => () => {
     const { top, step } = deck.current;
-    const y = step ? top + index * step - FIRST_TOP : tops.current[index] - TABS_END;
-    window.scrollTo({ top: y, behavior: "smooth" });
+    const panel = listRef.current?.children[index];
+    if (step) window.scrollTo({ top: top + index * step - FIRST_TOP, behavior: "smooth" });
+    else panel?.scrollIntoView({ behavior: "smooth" });
   };
 
   // Tabbing back to a link on a covered panel would focus something out of sight.
   const uncover = (index: number) => (e: FocusEvent<HTMLElement>) => {
     const { top, step } = deck.current;
-    const pages = e.target.closest(`.${styles.pages}`);
-    if (!step && pages && e.target.matches(":focus-visible")) {
-      // Clipped by its panel, so the browser can't bring it into view by itself.
-      const down = e.target.getBoundingClientRect().top - pages.getBoundingClientRect().top - window.innerHeight * 0.4;
-      window.scrollTo({ top: tops.current[index] - TABS_END + Math.min(Math.max(down, 0), parseFloat((pages as HTMLElement).style.getPropertyValue("--over"))) });
-      return;
-    }
-    if (position.get() < index + 0.3 || !e.target.matches(":focus-visible")) return;
+    if (!step || position.get() < index + 0.3 || !e.target.matches(":focus-visible")) return;
     window.scrollTo({ top: top + index * step - FIRST_TOP });
   };
 
