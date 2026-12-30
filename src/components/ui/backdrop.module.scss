@@ -4,7 +4,7 @@
   z-index: -1;
   // Placed by viewport, not by box: on the laptop the same shapes are drawn on a larger panel.
   background:
-    radial-gradient(circle 60vmax at calc(var(--bleed-x, 0px) + 0.3 * 100vw) calc(var(--bleed-y, 0px) + 0.2 * 100vh), #ffffff, transparent 75%),
+    radial-gradient(circle 60vmax at calc(var(--bleed-x, 0px) + 0.3 * 100vw) calc(var(--bleed-y, 0px) + 0.2 * 100vh), #dddfe1, transparent 75%),
     var(--bg);
 
   canvas {

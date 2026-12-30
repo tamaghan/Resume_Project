@@ -46,7 +46,7 @@
 .stop {
   // Re-points the site accent, so everything on the ticket follows its header.
   --red: var(--to);
-  --red-text: color-mix(in srgb, var(--to) 85%, #000);
+  --red-text: color-mix(in srgb, var(--to) 66%, #000);
   position: relative;
   width: calc(50% - 3rem);
 
