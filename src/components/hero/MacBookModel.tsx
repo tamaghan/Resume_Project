@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
+import { useFrame, useLoader } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
-import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { prepareAreaLights } from "./areaLight";
 import { DOCK_AT, COVER_SECONDS, OPENING_SECONDS } from "./constants";
 import { layoutScreen, PANEL, projectScreen } from "./screenProjection";
-import { SCREENSAVER_GLSL, TINT_COUNT, TINT_GLSL, writeTints } from "./screensaver";
+import { TINT_COUNT, writeTints } from "./screensaver";
+import { FLOOR_FRAG, HALO_FRAG, PLANE_VERT, SCREEN_FRAG, SCREEN_VERT } from "./shaders";
 
-RectAreaLightUniformsLib.init();
+prepareAreaLights();
 
 const MODEL_URL = "/models/macbook/macbook.glb";
+const decodeMeshes = (loader: GLTFLoader) => { loader.setMeshoptDecoder(MeshoptDecoder); };
 
 const MODEL_SCALE = 3.93;
 const MODEL_OFFSET_Y = -0.48;
@@ -68,69 +71,6 @@ const FINISHES: Record<string, Finish> = {
   "bezel.001": { color: "#030304", metalness: 0, roughness: 0.12 },
 };
 
-// Mapped from the panel's local bounds because the mesh UVs are not laid out for an image.
-const SCREEN_VERT = `
-  varying vec2 vUv;
-  void main() {
-    vUv = vec2((position.x + 0.173) / 0.346, (position.y - 0.021) / 0.221);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-// uVeil is how much of the display the screensaver still covers. It blacks out where the page has
-// emerged (the same shape as the CSS mask on .screen), so no edge of it peeks around the page.
-const SCREEN_FRAG = `
-  ${SCREENSAVER_GLSL}
-  uniform float uVeil;
-  varying vec2 vUv;
-  void main() {
-    float d = length(vec2((vUv.x - 0.5) / 1.4, vUv.y / max(uVeil * 3.0, 0.001)));
-    float veil = 1.0 - smoothstep(0.85, 1.0, d);
-    gl_FragColor = vec4(screensaver(vUv) * veil, 1.0);
-  }
-`;
-
-const PLANE_VERT = `
-  varying vec2 vPos;
-  void main() {
-    vPos = uv * 2.0 - 1.0;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-// Bloom around the gap, in the colours of the stretch of display nearest to it.
-const HALO_FRAG = `
-  ${TINT_GLSL}
-  uniform float uGlare;
-  uniform float uStrength;
-  varying vec2 vPos;
-  void main() {
-    vec3 tint = tintAt(vPos.x * 0.9 + 0.5);
-    float across = 1.0 - smoothstep(0.30, 1.0, abs(vPos.x));
-    float wide = exp(-vPos.y * vPos.y * 9.0) * across * across * 0.85;
-    float core = exp(-vPos.y * vPos.y * 90.0) * (1.0 - smoothstep(0.32, 0.62, abs(vPos.x))) * 0.22;
-    float edge = 1.0 - smoothstep(0.7, 1.0, abs(vPos.y));
-    vec3 col = mix(tint, vec3(1.0), core * 0.8);
-    gl_FragColor = vec4(col, (wide + core) * edge * uGlare * uStrength);
-  }
-`;
-
-const FLOOR_FRAG = `
-  ${TINT_GLSL}
-  uniform float uGlare;
-  varying vec2 vPos;
-  void main() {
-    vec3 tint = tintAt(vPos.x * 0.9 + 0.5);
-    // 0.42 is the laptop's front edge: light builds up beneath it, then falls away.
-    float t = (1.0 - vPos.y) * 0.5;
-    float away = max(t - 0.42, 0.0) / 0.58;
-    float spread = 0.4 + away * 0.45;
-    float across = exp(-pow(vPos.x / spread, 2.0) * 1.8) * (1.0 - smoothstep(0.7, 1.0, abs(vPos.x)));
-    float fall = smoothstep(0.0, 0.42, t) * exp(-away * 3.6) * (1.0 - smoothstep(0.7, 1.0, away));
-    gl_FragColor = vec4(tint, across * fall * 0.75 * uGlare);
-  }
-`;
-
 interface Props {
   scrollRef: RefObject<number>;
   screenRef: RefObject<HTMLDivElement | null>;
@@ -153,7 +93,7 @@ const direction = new THREE.Vector3();
 const normal = new THREE.Vector3();
 
 export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, mayOpen, onLidMoving, onReady, onDocked }: Props) {
-  const { scene } = useGLTF(MODEL_URL);
+  const { scene } = useLoader(GLTFLoader, MODEL_URL, decodeMeshes);
   const reduceMotion = useReducedMotion();
 
   const smoothed = useRef(scrollRef.current);
@@ -348,4 +288,4 @@ export function MacBookModel({ scrollRef, screenRef, veiledClass, zoom, mayOpen,
   );
 }
 
-useGLTF.preload(MODEL_URL);
+useLoader.preload(GLTFLoader, MODEL_URL, decodeMeshes);

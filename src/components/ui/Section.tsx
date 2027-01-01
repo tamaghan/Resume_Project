@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, type CSSProperties, type ReactNode } from "react";
-import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useTransform } from "framer-motion";
+import { useScrollThrough } from "@/lib/useScrollThrough";
 import styles from "./section.module.scss";
 
 interface SectionProps {
@@ -15,12 +16,9 @@ interface SectionProps {
 export function Section({ id, title, icon, index, children }: SectionProps) {
   const headerRef = useRef<HTMLDivElement>(null);
   const typed = useInView(headerRef, { once: true, amount: 0.5 });
-  const { scrollYProgress } = useScroll({
-    target: headerRef,
-    offset: ["start end", "end start"],
-  });
-  const iconY = useTransform(scrollYProgress, [0, 1], [70, -70]);
-  const iconScale = useTransform(scrollYProgress, [0, 0.45], [0.82, 1]);
+  const passed = useScrollThrough(headerRef);
+  const iconY = useTransform(passed, [0, 1], [70, -70]);
+  const iconScale = useTransform(passed, [0, 0.45], [0.82, 1]);
   const lettersVar = { "--letters": title.length } as CSSProperties;
 
   return (

@@ -1,16 +1,16 @@
 import { Arts } from "@/components/gallery/Arts";
 import { GalleryProvider } from "@/components/gallery/GalleryContext";
 import { Photography } from "@/components/gallery/Photography";
-import { HeroSection } from "@/components/hero";
+import { HeroSection } from "@/components/hero/HeroSection";
 import { Nav } from "@/components/nav/Nav";
 import { SideRails } from "@/components/nav/SideRails";
-import { Certifications } from "@/components/sections/Certifications";
-import { Contact } from "@/components/sections/Contact";
-import { Education } from "@/components/sections/Education";
-import { Experience } from "@/components/sections/Experience";
-import { Projects } from "@/components/sections/Projects";
-import { Skills } from "@/components/sections/Skills";
-import { Backdrop } from "@/components/ui/Backdrop";
+import { Certifications } from "@/components/certifications/Certifications";
+import { Contact } from "@/components/contact/Contact";
+import { Education } from "@/components/education/Education";
+import { Experience } from "@/components/experience/Experience";
+import { Projects } from "@/components/projects/Projects";
+import { Skills } from "@/components/skills/Skills";
+import { Backdrop } from "@/components/backdrop/Backdrop";
 
 export default function Home() {
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type PointerEvent } from "react";
-import { animate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { animate, cancelFrame, frame, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ThemeIcon } from "./ThemeIcon";
 import styles from "./pullCord.module.scss";
 
@@ -48,8 +48,13 @@ export function PullCord({ onPull, hidden }: PullCordProps) {
       lineRef.current?.setAttribute("d", d);
       if (handleRef.current) handleRef.current.style.transform = `translate(${x}px, ${y}px) rotate(${trail.get()}deg)`;
     };
-    const stops = [swing, trail, pull].map((value) => value.on("change", draw));
-    return () => stops.forEach((stop) => stop());
+    // Once a frame, however many of them moved.
+    const redraw = () => frame.render(draw);
+    const stops = [swing, trail, pull].map((value) => value.on("change", redraw));
+    return () => {
+      stops.forEach((stop) => stop());
+      cancelFrame(draw);
+    };
   }, [swing, trail, pull]);
 
   useEffect(() => {

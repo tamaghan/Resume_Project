@@ -1,8 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
-import { motion, useInView, useMotionValue, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useMotionValue, useTransform } from "framer-motion";
 import type { Artwork } from "@/data/gallery";
+import { placeOf } from "@/lib/pageLayout";
+import { useScrollThrough } from "@/lib/useScrollThrough";
 import type { RoomId } from "./GalleryContext";
 import { Lightbox } from "./Lightbox";
 import styles from "./room.module.scss";
@@ -63,10 +65,10 @@ export function Room({ id, title, index, intro, works, className = "" }: RoomPro
   const room = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [viewing, setViewing] = useState<number | null>(null);
-  const { scrollYProgress } = useScroll({ target: room, offset: ["start start", "end end"] });
+  const walked = useScrollThrough(room, [0, 0], [1, 1]);
   // How far the wall has to slide to bring its far end into view.
   const travel = useMotionValue(0);
-  const x = useTransform(() => -scrollYProgress.get() * travel.get());
+  const x = useTransform(() => -walked.get() * travel.get());
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -91,8 +93,7 @@ export function Room({ id, title, index, intro, works, className = "" }: RoomPro
     if (!room.current || travel.get() === 0 || !e.target.matches(":focus-visible")) return;
     const { left, width } = e.target.getBoundingClientRect();
     const along = left + width / 2 - window.innerWidth / 2 - x.get();
-    const top = room.current.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + Math.min(Math.max(along, 0), travel.get()) });
+    window.scrollTo({ top: placeOf(room.current).top + Math.min(Math.max(along, 0), travel.get()) });
   };
 
   return (
@@ -110,7 +111,7 @@ export function Room({ id, title, index, intro, works, className = "" }: RoomPro
             ))}
           </motion.div>
         </div>
-        <motion.span className={styles.walked} style={{ scaleX: scrollYProgress }} aria-hidden />
+        <motion.span className={styles.walked} style={{ scaleX: walked }} aria-hidden />
       </div>
       {viewing !== null && (
         <Lightbox works={works} index={viewing} onStep={setViewing} onClose={() => setViewing(null)} />

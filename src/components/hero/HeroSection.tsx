@@ -5,15 +5,14 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useTransform,
   type MotionValue,
 } from "framer-motion";
 import dynamic from "next/dynamic";
-import { About } from "@/components/sections/About";
-import { Backdrop } from "@/components/ui/Backdrop";
-import { isHandheld } from "@/components/ui/device";
-import { placeOnPage } from "@/components/ui/pageLayout";
+import { About } from "@/components/about/About";
+import { Backdrop } from "@/components/backdrop/Backdrop";
+import { isHandheld } from "@/lib/device";
+import { followPage, placeOnPage } from "@/lib/pageLayout";
 import type { ScramblePhase } from "@/components/ui/ScrambleText";
 import { DOCK_AT } from "./constants";
 import { ScrollNudge } from "./ScrollNudge";
@@ -85,7 +84,6 @@ export function HeroSection() {
     return () => clearTimeout(timer);
   }, []);
 
-  const { scrollY } = useScroll();
   const progress = useMotionValue(0);
 
   useEffect(() => {
@@ -123,14 +121,8 @@ export function HeroSection() {
       screen.classList.remove(styles.veiled);
       screen.style.setProperty("--notch", "0");
     };
-    update();
-    window.addEventListener("resize", update);
-    const unsubscribe = scrollY.on("change", update);
-    return () => {
-      window.removeEventListener("resize", update);
-      unsubscribe();
-    };
-  }, [scrollY, progress, zooming]);
+    return followPage(update);
+  }, [progress, zooming]);
 
   const roleOpacity = useTransform(progress, [0.02, 0.12], [1, 0]);
   const roleY = useTransform(progress, [0.02, 0.12], [0, -24]);

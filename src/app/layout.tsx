@@ -86,28 +86,24 @@ export default function RootLayout({
         <link rel="preload" href="/fonts/Bigilla-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Otherwise only asked for once the 3D code has loaded and run. */}
         <link rel="preload" href="/models/macbook/macbook.glb" as="fetch" crossOrigin="anonymous" />
-        {/* Production only, so local previews never count as visits */}
-        {process.env.NODE_ENV === "production" && (
-          <>
-            <script
-              async
-              src="https://www.googletagmanager.com/gtag/js?id=G-07VX9NT2RF"
-            />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
-                  gtag('config', 'G-07VX9NT2RF');
-                `,
-              }}
-            />
-          </>
-        )}
       </head>
       <body>
         <Providers>{children}</Providers>
+
+        {/* Production only, so local previews never count as visits. Waits for the page to load, as it is heavier than any code of ours. */}
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script id="analytics" strategy="lazyOnload">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-07VX9NT2RF');
+              `}
+            </Script>
+            <Script src="https://www.googletagmanager.com/gtag/js?id=G-07VX9NT2RF" strategy="lazyOnload" />
+          </>
+        )}
 
         {/* Font Awesome kit */}
         <Script

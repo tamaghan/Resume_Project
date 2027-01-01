@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type SyntheticEvent } from "react";
 import type { AnimationItem } from "lottie-web";
-import { whenIdle } from "./device";
+import { whenIdle } from "@/lib/device";
 
 const players = new WeakMap<Element, AnimationItem>();
 

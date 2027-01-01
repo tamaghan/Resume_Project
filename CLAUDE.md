@@ -8,7 +8,7 @@ Live at: **www.tamaghan.com** (GitHub Pages, static export).
 - **Framework:** Next.js 15 (App Router, `output: export`)
 - **Language:** TypeScript 5 — strict mode, no `any` without explicit comment
 - **Styling:** SCSS modules + global `src/app/globals.scss`
-- **Animation:** Framer Motion (scroll/layout), `@react-three/fiber` + `@react-three/drei` (3D)
+- **Animation:** Framer Motion (scroll/layout), `three` + `@react-three/fiber` (3D)
 - **Icons:** `developer-icons` for tech stack, `react-icons` for social/UI
 - **Themes:** `next-themes` with `attribute="class"` — `html.dark` for dark mode
 - **Package manager:** `pnpm` — always use `pnpm`, never `npm` or `yarn`
@@ -17,7 +17,13 @@ Live at: **www.tamaghan.com** (GitHub Pages, static export).
 ```
 src/
   app/              Next.js App Router (layout, page, globals.scss)
-  components/       Reusable components (hero/, etc.)
+  components/       One folder per section (hero/, about/, education/, skills/, experience/,
+                    projects/, certifications/, contact/), plus nav/, gallery/ (the hidden
+                    rooms), backdrop/ (the moving colours) and ui/ (pieces sections share)
+  data/             All text, links and photo lists (resume.ts, gallery.ts, socials.ts)
+  lib/              Hooks and helpers without markup (scroll progress, page layout, device)
+  styles/           SCSS mixins
+scripts/            One-off generators, run by hand
 assets/             Static files served at runtime (images, fonts, animation)
 legacy/             Old HTML/CSS/JS preserved for reference — do not modify
 ```

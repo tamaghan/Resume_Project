@@ -3,9 +3,10 @@
 import { Suspense, Component, useEffect, useState, type ComponentProps } from "react";
 import type { ReactNode, ErrorInfo } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
-import { isHandheld } from "@/components/ui/device";
+import { isHandheld } from "@/lib/device";
+import { FloorShadow } from "./FloorShadow";
 import { FLOOR_Y, MacBookModel } from "./MacBookModel";
+import { Studio } from "./Studio";
 
 interface EBState { hasError: boolean }
 
@@ -79,20 +80,11 @@ export default function MacBookCanvas({ active, onError, ...model }: Props) {
         <Pacer active={active} />
         <directionalLight position={[-3, 4, 2]} intensity={0.8} />
 
-        {/* A photo studio: aluminium only looks like metal when it has bright softboxes
-            and dark gaps between them to reflect. */}
-        <Environment resolution={256} frames={1}>
-          <color attach="background" args={["#4a4d51"]} />
-          <Lightformer form="rect" intensity={4} position={[0, 5, -1]} rotation-x={Math.PI / 2} scale={[7, 3, 1]} />
-          <Lightformer form="rect" intensity={2.2} position={[0, 1.4, 6]} scale={[9, 1.1, 1]} />
-          <Lightformer form="rect" intensity={3} position={[-5, 1.5, 1]} rotation-y={Math.PI / 2} scale={[4, 2.5, 1]} />
-          <Lightformer form="rect" intensity={1.8} position={[5, 1.5, 1]} rotation-y={-Math.PI / 2} scale={[4, 2.5, 1]} />
-        </Environment>
+        <Studio />
 
         <Suspense fallback={null}>
           <MacBookModel {...model} onLidMoving={setLidMoving} />
-          {/* Redraws the whole laptop each time, so it only follows the lid while that moves. */}
-          <ContactShadows position={[0, FLOOR_Y, 0]} opacity={0.7} scale={4} blur={1.6} far={0.6} resolution={isHandheld() ? 256 : 512} frames={lidMoving ? Infinity : 1} />
+          <FloorShadow y={FLOOR_Y} resolution={isHandheld() ? 256 : 512} following={lidMoving} />
         </Suspense>
       </Canvas>
     </CanvasErrorBoundary>

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { CONTACT } from "@/data/resume";
 import type { RoomId } from "@/components/gallery/GalleryContext";
 import { Lottie, lottieHover } from "@/components/ui/Lottie";
-import { placeOnPage } from "@/components/ui/pageLayout";
-import { SOCIALS } from "@/components/ui/socials";
+import { followPage, placeOnPage } from "@/lib/pageLayout";
+import { SOCIALS } from "@/data/socials";
 import styles from "./rails.module.scss";
 
 const ROOMS: RoomId[] = ["arts", "photography"];
@@ -31,13 +31,7 @@ export function SideRails() {
       else if (contact.top - y < vh * 0.45) setState("contact");
       else setState("page");
     };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    return followPage(update);
   }, []);
 
   return (

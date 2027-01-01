@@ -1,0 +1,435 @@
+@use "../../styles/mixins" as *;
+
+.timeline {
+  position: relative;
+  padding-bottom: 3rem;
+}
+
+.route {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  border-left: 2px dashed var(--blue);
+  pointer-events: none;
+
+  @include tablet_landscape { left: 0.4rem; }
+}
+
+.flown {
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 2px;
+  background: linear-gradient(var(--blue), var(--cyan), var(--red), var(--orange));
+  transform-origin: top;
+  will-change: transform;
+}
+
+// Layers: line, then the dots (later in the DOM), then the plane.
+// As long as the route, so sliding it by its own height takes the plane from one end to the other.
+.course { position: absolute; z-index: 2; inset: 0 auto 0 -1px; will-change: transform; }
+
+.plane {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem;
+  color: var(--black);
+  font-size: 1.5rem;
+  line-height: 1;
+  filter: drop-shadow(-6px 10px 6px var(--shadow-wide));
+
+  i, svg { transform: rotate(90deg); }
+  @include tablet_landscape { font-size: 1.05rem; }
+}
+
+.stop {
+  // Re-points the site accent, so everything on the ticket follows its header.
+  --red: var(--to);
+  --red-text: color-mix(in srgb, var(--to) 66%, #000);
+  position: relative;
+  width: calc(50% - 3rem);
+
+  &:nth-of-type(odd) { margin-left: auto; }
+  & + & { margin-top: 6rem; }
+
+  @include tablet_landscape {
+    width: auto;
+    margin-left: 2.4rem !important;
+    & + & { margin-top: 3.5rem; }
+  }
+}
+
+// Sits in the empty column across the flight path from its ticket.
+.keepsake {
+  position: absolute;
+  inset: 0 auto 0 calc(100% + 6rem);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+
+  .stop:nth-of-type(odd) & { inset: 0 calc(100% + 6rem) 0 auto; }
+
+  > * { grid-area: 1 / 1; }
+
+  @include tablet_landscape { display: none; }
+}
+
+.bigYear {
+  color: color-mix(in srgb, var(--red) 11%, transparent);
+  font-family: var(--font-playfair), serif;
+  font-size: min(14vw, 15rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.passport {
+  width: min(62%, 17rem);
+  color: var(--red-text);
+}
+
+:global(html.dark) .stop {
+  --red: color-mix(in srgb, var(--to) 72%, #fff);
+  --red-text: color-mix(in srgb, var(--to) 58%, #fff);
+}
+
+.dot {
+  position: absolute;
+  top: 1.15rem;
+  right: calc(-3rem - 9px);
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--red);
+
+  .stop:nth-of-type(odd) & { right: auto; left: calc(-3rem - 9px); }
+
+  @include tablet_landscape {
+    right: auto;
+    left: calc(-2rem - 8px) !important;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// The site's glass in two pieces that tear apart on hover. Each carries its own shadow and its
+// own half of the cut-outs, outside the masked glass: the mask would clip a shadow, and a
+// filter or mask on a parent would stop the backdrop blur from seeing the page.
+.pass {
+  --notch: 11px;
+  --notch-rim: transparent calc(var(--notch) - 0.5px), color-mix(in srgb, var(--text-muted) 45%, transparent) var(--notch) calc(var(--notch) + 1px), transparent calc(var(--notch) + 1.5px);
+  // The shadow's strength at the ticket's edge, so the cut-outs match the page beside them.
+  --shaded: color-mix(in srgb, var(--shadow-wide) 18%, transparent);
+  --notch-fill: var(--shaded) var(--notch), transparent var(--notch);
+  --hole: 2px;
+  --pitch: 9px;
+  --tear: 0.55s var(--ease-out);
+}
+
+.upper, .lower {
+  position: relative;
+
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity var(--tear);
+  }
+
+  // Ink in the punched holes, so the perforation reads as a dotted line until it tears.
+  &::before {
+    background: radial-gradient(
+      circle at 50% var(--seam),
+      color-mix(in srgb, var(--text-muted) 75%, transparent) var(--hole),
+      transparent calc(var(--hole) + 0.5px)
+    ) 0 0 / var(--pitch) 100% round;
+    mask: linear-gradient(90deg, transparent 14px, #000 14px calc(100% - 14px), transparent calc(100% - 14px));
+  }
+
+  &::after {
+    background:
+      radial-gradient(circle at 0 var(--seam), var(--notch-fill)),
+      radial-gradient(circle at 100% var(--seam), var(--notch-fill));
+  }
+}
+
+.upper { --seam: 100%; }
+
+.lower {
+  --seam: 0%;
+  transform-origin: 0 0;
+  transition: transform var(--tear);
+}
+
+// The two shadows cross-fade around the seam: one shadow at rest, no stripe when it opens.
+.shade {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    border-radius: 22px;
+    box-shadow: 0 2px 2px -1px var(--shadow-tight), 0 18px 40px -18px var(--shadow-wide);
+  }
+
+  .upper > & {
+    inset: -80px -80px -30px;
+    mask: linear-gradient(#000 calc(100% - 60px), transparent);
+    &::before { inset: 80px 80px -100px; }
+  }
+
+  .lower > & {
+    inset: -30px -80px -80px;
+    mask: linear-gradient(transparent, #000 60px);
+    &::before { inset: -100px 80px 80px; }
+  }
+}
+
+// Shades the opening like the page around the ticket; without it the gap is a bright slit.
+.slot {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 36px;
+  background: var(--shaded);
+  opacity: 0;
+  transition: opacity var(--tear);
+}
+
+@media (hover: hover) {
+  .pass:hover {
+    .lower { transform: translateY(5px) rotate(1.8deg); }
+    .slot { opacity: 1; }
+    .upper::before, .lower::before, .lower::after { opacity: 0; }
+  }
+}
+
+.main, .stub {
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  @include unblurred;
+}
+
+.main {
+  overflow: hidden;
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background:
+    radial-gradient(circle at 0 100%, var(--notch-rim)) border-box,
+    radial-gradient(circle at 100% 100%, var(--notch-rim)) border-box,
+    linear-gradient(var(--glass-hi), var(--glass-lo) 75%) border-box;
+  box-shadow: inset 1px 0 0 var(--glass-specular-soft);
+  mask:
+    radial-gradient(circle at 50% 100%, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 0 0 / var(--pitch) 100% round,
+    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask-composite: intersect, add;
+}
+
+.airline {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.4rem;
+  border-radius: 22px 22px 0 0;
+  background:
+    radial-gradient(ellipse 55% 130% at 78% -30%, rgba(255, 255, 255, 0.38), transparent 70%),
+    linear-gradient(105deg, var(--from), var(--to) 48%, var(--glow));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  color: #fff;
+
+  // Slow holographic drift: the hue of the foil turns as if the ticket were tilted.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -60%;
+    z-index: -1;
+    background: repeating-linear-gradient(
+      112deg,
+      transparent 0,
+      rgba(120, 240, 255, 0.55) 9%,
+      rgba(255, 255, 255, 0.2) 15%,
+      rgba(255, 130, 220, 0.5) 22%,
+      transparent 34%
+    );
+    mix-blend-mode: soft-light;
+    animation: tilt 16s var(--delay) ease-in-out infinite alternate paused;
+  }
+
+  // One reflection: a wide soft glow with a thin bright edge trailing it.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      112deg,
+      transparent 28%,
+      rgba(255, 255, 255, 0.06) 36%,
+      rgba(255, 255, 255, 0.42) 50%,
+      rgba(255, 255, 255, 0.06) 60%,
+      transparent 63%,
+      rgba(255, 255, 255, 0.5) 64.5%,
+      transparent 66%
+    );
+    mix-blend-mode: overlay;
+    transform: translateX(-100%);
+    animation: glint 8s var(--delay) cubic-bezier(0.45, 0.05, 0.25, 1) infinite paused;
+  }
+}
+
+// Only while on screen: an animation nobody sees still makes the browser redraw at full speed.
+.glinting .airline { &::before, &::after { animation-play-state: running; } }
+
+@keyframes tilt {
+  from { transform: translateX(-18%); }
+  to { transform: translateX(18%); }
+}
+
+@keyframes glint {
+  28%, 100% { transform: translateX(100%); }
+}
+
+.emoji { font-size: 1.6rem; line-height: 1; }
+.flight {
+  font-family: var(--font-roboto-mono), monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.body { padding: 1.4rem 1.6rem 1.5rem; }
+
+.role {
+  font-family: var(--font-playfair), serif;
+  font-size: clamp(1.7rem, 2.7vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.company { margin-top: 0.35rem; color: var(--red-text); font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
+
+.journey {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 1.1rem 0 1.3rem;
+}
+
+.end { display: grid; &:last-child { text-align: right; } }
+
+.fieldLabel { color: var(--text-muted); font-size: 0.8rem; }
+
+.month {
+  font-family: var(--font-roboto-mono), monospace;
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.year { font-size: 0.92rem; white-space: nowrap; }
+
+.path {
+  position: relative;
+  flex: 1;
+  border-top: 2px dashed var(--text-muted);
+  margin-right: 0.6rem;
+}
+
+.hop {
+  position: absolute;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem;
+  color: var(--red);
+  font-size: 1.15rem;
+}
+
+.points {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.1rem;
+  line-height: 1.65;
+
+  li::marker { color: var(--red); }
+}
+
+.note { margin-top: 1.2rem; font-weight: 500; }
+
+.stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.1rem 1.6rem 1.2rem;
+  border-top: 0;
+  border-radius: 0 0 22px 22px;
+  background:
+    radial-gradient(circle at 0 0, var(--notch-rim)) border-box,
+    radial-gradient(circle at 100% 0, var(--notch-rim)) border-box,
+    linear-gradient(var(--glass-lo), var(--glass-mid)) border-box;
+  box-shadow: inset 1px 0 0 var(--glass-specular-soft), inset 0 -10px 24px -18px var(--glass-inner-shade);
+  mask:
+    radial-gradient(circle at 50% 0, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) 0 0 / var(--pitch) 100% round,
+    radial-gradient(circle var(--notch) at 0 0, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask-composite: intersect, add;
+
+  > :first-child { margin-top: 0; }
+}
+
+.barcode {
+  flex-shrink: 0;
+  width: 8.5rem;
+  height: 2.9rem;
+  opacity: 0.8;
+  background:
+    repeating-linear-gradient(90deg, var(--black) 0 2px, transparent 2px 5px, var(--black) 5px 6px, transparent 6px 11px, var(--black) 11px 14px, transparent 14px 17px),
+    repeating-linear-gradient(90deg, transparent 0 19px, var(--black) 19px 21px, transparent 21px 29px);
+
+  @include phone { width: 5.5rem; }
+}
+
+.stamp {
+  position: absolute;
+  right: 2rem;
+  padding: 0.15rem 0.7rem;
+  border: 3px solid var(--red-text);
+  border-radius: 8px;
+  background: var(--stamp-paper, rgba(255, 255, 255, 0.86));
+  color: var(--red-text);
+  font-family: var(--font-roboto-mono), monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  @include phone { right: 1rem; font-size: 0.95rem; }
+}
+
+:global(html.dark) .stamp { --stamp-paper: rgba(37, 40, 43, 0.88); }
+
+.stub a i, .stub a svg { color: var(--red-text); }

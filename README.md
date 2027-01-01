@@ -7,7 +7,15 @@ Built with **Next.js 15**, **React 19**, **TypeScript**, **SCSS**, deployed as a
 ## Project structure
 
 ```
-src/app/          # Next.js App Router (layout, page, styles)
+src/
+  app/              Next.js App Router (layout, page, globals.scss)
+  components/       One folder per section (hero/, about/, education/, skills/, experience/,
+                    projects/, certifications/, contact/), plus nav/, gallery/ (the hidden
+                    rooms), backdrop/ (the moving colours) and ui/ (pieces sections share)
+  data/             All text, links and photo lists (resume.ts, gallery.ts, socials.ts)
+  lib/              Hooks and helpers without markup (scroll progress, page layout, device)
+  styles/           SCSS mixins
+scripts/            One-off generators, run by hand
 assets/           # Static files served at runtime (images, fonts, animation, js)
 legacy/           # Original HTML/CSS/JS preserved for reference
 ```
@@ -15,14 +23,14 @@ legacy/           # Original HTML/CSS/JS preserved for reference
 ## Local development
 
 ```bash
-pnpm dev          # Start dev server → http://localhost:3000
+pnpm start        # Start dev server → http://localhost:3000
 ```
 
 ## Build & preview
 
 ```bash
 pnpm build        # Compile static export → dist/
-pnpm preview      # Serve dist/ locally to preview the production build
+pnpm start:prod   # Serve dist/ locally to preview the production build
 ```
 
 ## Other commands
@@ -36,4 +44,4 @@ pnpm format       # Prettier format (requires prettier installed)
 
 ## Deploy
 
-The `dist/` folder is the static output. Push it to the `gh-pages` branch (or configure GitHub Actions) to deploy to GitHub Pages. The `assets/CNAME` file sets the custom domain automatically.
+Every push to `master` is built and published to GitHub Pages by `.github/workflows/deploy.yml`. The `assets/CNAME` file sets the custom domain automatically.
